@@ -13,7 +13,10 @@ from dataclasses import replace
 from enum import Enum
 from typing import AsyncIterator, Callable, Optional
 
-from bth.link.decoders import DecodedFrame, FrameLayer
+from bumble import core
+from bumble.link import LocalLink
+
+from bth.link.decoders import DecodedFrame, FrameLayer, decode_hci_acl
 from bth.link.exceptions import ThreatModelViolation
 from bth.link.predicates import Predicate
 from bth.link.protection import ProtectionLevel, ProtectionTracker
@@ -47,8 +50,9 @@ class _Rule:
         self.params = params
 
 
-class AttackerLink:
+class AttackerLink(LocalLink):
     def __init__(self) -> None:
+        super().__init__()
         self._taps: list[_Tap] = []
         self._observers: list[_Observer] = []
         self._rules: list[_Rule] = []
@@ -59,6 +63,47 @@ class AttackerLink:
         self.last_outgoing: Optional[DecodedFrame] = None
         self.protection = ProtectionTracker()
         self._primitive_log_hooks: list[Callable[[dict], None]] = []
+
+    # bumble LocalLink hook --------------------------------------------------
+
+    def send_acl_data(
+        self,
+        sender_controller,
+        destination_address,
+        transport,
+        data: bytes,
+    ) -> None:
+        """Intercept ACL frames before delivery, then tap/dispatch them."""
+        if transport == core.PhysicalTransport.BR_EDR:
+            src = str(sender_controller.public_address)
+            dst = str(destination_address)
+        else:
+            src = str(sender_controller.random_address)
+            dst = str(destination_address)
+
+        try:
+            decoded = decode_hci_acl(data, src=src, dst=dst,
+                                     encrypted=False, authenticated=False)
+        except ValueError:
+            # Malformed or too-short data; pass through without tapping.
+            super().send_acl_data(sender_controller, destination_address, transport, data)
+            return
+
+        outcome = self._dispatch(decoded)
+
+        if outcome is DispatchOutcome.DROPPED:
+            return
+        if outcome is DispatchOutcome.DELAYED:
+            # Delayed frames are held in _delayed and replayed on _tick.
+            # Don't forward to bumble yet; the caller must tick the link.
+            return
+        if outcome is DispatchOutcome.REROUTED:
+            # _dispatch already delivered the rerouted frame to taps; skip bumble.
+            return
+
+        # DELIVERED (possibly rewritten): forward the (potentially mutated) raw bytes.
+        forward_data = self.last_outgoing.raw if self.last_outgoing is not None else data
+        super().send_acl_data(sender_controller, destination_address, transport, forward_data)
 
     # passive ----------------------------------------------------------------
 

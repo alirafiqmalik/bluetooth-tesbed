@@ -1,9 +1,10 @@
 """AttackerLink — programmable in-process radio for the testbed.
 
-Phase 2: adds active framing-level primitives (drop / delay / reorder / reroute).
-None of these require plaintext access; the threat model permits them on any
-frame regardless of protection level. forge / rewrite / replay are added in a
-later task with threat-model gating.
+Phase 3: adds threat-model-gated primitives (replay, forge, rewrite_frame).
+replay is always allowed (logs protection level for interpretability).
+forge and rewrite_frame require plaintext access and are blocked when the
+targeted link has ENCRYPTED or ENCRYPTED_AUTHENTICATED protection unless
+unsafe=True is passed.
 """
 from __future__ import annotations
 
@@ -12,7 +13,8 @@ from dataclasses import replace
 from enum import Enum
 from typing import AsyncIterator, Callable, Optional
 
-from bth.link.decoders import DecodedFrame
+from bth.link.decoders import DecodedFrame, FrameLayer
+from bth.link.exceptions import ThreatModelViolation
 from bth.link.predicates import Predicate
 from bth.link.protection import ProtectionLevel, ProtectionTracker
 
@@ -56,6 +58,9 @@ class AttackerLink:
         self._now_ms = 0
         self.last_outgoing: Optional[DecodedFrame] = None
         self.protection = ProtectionTracker()
+        self._primitive_log_hooks: list[Callable[[dict], None]] = []
+
+    # passive ----------------------------------------------------------------
 
     def tap(self, predicate: Predicate, callback: Callable[[DecodedFrame], None]) -> None:
         self._taps.append(_Tap(predicate, callback))
@@ -83,6 +88,8 @@ class AttackerLink:
             "rules": [r.kind for r in self._rules],
         }
 
+    # active framing-level ---------------------------------------------------
+
     def drop(self, predicate: Predicate) -> None:
         self._rules.append(_Rule(predicate, "drop", {}))
 
@@ -94,6 +101,14 @@ class AttackerLink:
 
     def reroute(self, predicate: Predicate, *, new_dst: str) -> None:
         self._rules.append(_Rule(predicate, "reroute", {"new_dst": new_dst}))
+
+    def rewrite(self, predicate: Predicate,
+                mutator: Callable[[DecodedFrame], DecodedFrame], *,
+                unsafe: bool = False) -> None:
+        self._rules.append(_Rule(predicate, "rewrite",
+                                 {"mutator": mutator, "unsafe": unsafe}))
+
+    # frame dispatch ---------------------------------------------------------
 
     def _deliver(self, frame: DecodedFrame) -> None:
         self.last_outgoing = frame
@@ -119,6 +134,17 @@ class AttackerLink:
             if r.kind == "reorder":
                 self._reorder_buffer.append((r.params["remaining"], frame))
                 return DispatchOutcome.DELAYED
+            if r.kind == "rewrite":
+                level = self._check_or_raise(
+                    primitive="rewrite",
+                    pair=(frame.src, frame.dst),
+                    unsafe=r.params["unsafe"],
+                )
+                new_frame = r.params["mutator"](frame)
+                self._deliver(new_frame)
+                self._log("rewrite", src=frame.src, dst=frame.dst,
+                          protection=level.value, unsafe=r.params["unsafe"])
+                return DispatchOutcome.DELIVERED
         self._deliver(frame)
         self._advance_reorder_counters()
         return DispatchOutcome.DELIVERED
@@ -143,3 +169,56 @@ class AttackerLink:
         for o in self._observers:
             o.queue.put_nowait(None)
         self._observers.clear()
+
+    # threat-model-gated primitives ------------------------------------------
+
+    def on_primitive_log(self, hook: Callable[[dict], None]) -> None:
+        self._primitive_log_hooks.append(hook)
+
+    def _log(self, primitive: str, **fields) -> None:
+        rec = {"primitive": primitive, **fields}
+        for h in self._primitive_log_hooks:
+            h(rec)
+
+    def _check_or_raise(self, *, primitive: str, pair: tuple[str, str], unsafe: bool) -> ProtectionLevel:
+        level = self.protection.get(pair)
+        if level is not ProtectionLevel.NONE and not unsafe:
+            raise ThreatModelViolation(
+                f"{primitive} against frame between {pair[0]} and {pair[1]} "
+                f"blocked by protection level {level.name}; pass unsafe=True to override"
+            )
+        return level
+
+    def replay(self, frame: DecodedFrame, *, to: Optional[str] = None,
+               count: int = 1, after_ms: int = 0) -> None:
+        pair = (frame.src, frame.dst)
+        level = self.protection.get(pair)
+        target_dst = to or frame.dst
+        for _ in range(count):
+            replayed = replace(frame, dst=target_dst)
+            self._deliver(replayed)
+        self._log("replay", src=frame.src, dst=target_dst, count=count,
+                  protection=level.value, after_ms=after_ms)
+
+    def forge(self, *, src: str, dst: str, layer: FrameLayer, payload: bytes,
+              unsafe: bool = False) -> None:
+        level = self._check_or_raise(primitive="forge", pair=(src, dst), unsafe=unsafe)
+        forged = DecodedFrame(
+            layer=layer, src=src, dst=dst,
+            encrypted=False, authenticated=False, raw=payload, payload=payload,
+        )
+        self._deliver(forged)
+        self._log("forge", src=src, dst=dst, layer=layer.value,
+                  protection=level.value, unsafe=unsafe)
+
+    def rewrite_frame(self, frame: DecodedFrame, *,
+                      mutator: Callable[[DecodedFrame], DecodedFrame],
+                      unsafe: bool = False) -> DecodedFrame:
+        level = self._check_or_raise(
+            primitive="rewrite", pair=(frame.src, frame.dst), unsafe=unsafe,
+        )
+        new_frame = mutator(frame)
+        self._deliver(new_frame)
+        self._log("rewrite", src=frame.src, dst=frame.dst,
+                  protection=level.value, unsafe=unsafe)
+        return new_frame

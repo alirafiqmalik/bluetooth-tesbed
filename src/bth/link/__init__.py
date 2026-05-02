@@ -1,5 +1,14 @@
 from bth.link.decoders import (
     DecodedFrame, FrameLayer, decode_hci_acl, decode_lmp,
 )
+from bth.link.predicates import (
+    Predicate, acl, lmp, l2cap_signaling, avdtp_signal, hfp_at,
+    src, dst, between, encrypted, authenticated,
+)
 
-__all__ = ["DecodedFrame", "FrameLayer", "decode_hci_acl", "decode_lmp"]
+__all__ = [
+    "DecodedFrame", "FrameLayer", "decode_hci_acl", "decode_lmp",
+    "Predicate",
+    "acl", "lmp", "l2cap_signaling", "avdtp_signal", "hfp_at",
+    "src", "dst", "between", "encrypted", "authenticated",
+]

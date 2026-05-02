@@ -1,12 +1,17 @@
 __pycache__/
+
+# .venv/
+# .pytest_cache/
+# .ruff_cache/
+# .mypy_cache/
+
+.*
+
 *.py[cod]
-.venv/
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
 *.egg-info/
 dist/
 build/
 *.btsnoop
 *.pcap
 events-*.jsonl
+.claude/settings.local.json

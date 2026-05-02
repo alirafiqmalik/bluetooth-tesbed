@@ -1,13 +1,15 @@
 """AttackerLink — programmable in-process radio for the testbed.
 
-In v0 this is a standalone class with `_dispatch(frame)` for tests. In a later
-task we subclass bumble's LocalLink and wire `_dispatch` to bumble's actual
-per-packet path. Keeping the class testable in isolation first lets us nail
-down the API without bumble integration noise.
+Phase 2: adds active framing-level primitives (drop / delay / reorder / reroute).
+None of these require plaintext access; the threat model permits them on any
+frame regardless of protection level. forge / rewrite / replay are added in a
+later task with threat-model gating.
 """
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
+from enum import Enum
 from typing import AsyncIterator, Callable, Optional
 
 from bth.link.decoders import DecodedFrame
@@ -15,9 +17,15 @@ from bth.link.predicates import Predicate
 from bth.link.protection import ProtectionLevel, ProtectionTracker
 
 
+class DispatchOutcome(Enum):
+    DELIVERED = "delivered"
+    DROPPED = "dropped"
+    DELAYED = "delayed"
+    REROUTED = "rerouted"
+
+
 class _Tap:
     __slots__ = ("predicate", "callback")
-
     def __init__(self, predicate: Predicate, callback: Callable[[DecodedFrame], None]) -> None:
         self.predicate = predicate
         self.callback = callback
@@ -29,10 +37,24 @@ class _Observer:
         self.queue: asyncio.Queue[DecodedFrame | None] = asyncio.Queue()
 
 
+class _Rule:
+    __slots__ = ("predicate", "kind", "params")
+    def __init__(self, predicate: Predicate, kind: str, params: dict) -> None:
+        self.predicate = predicate
+        self.kind = kind
+        self.params = params
+
+
 class AttackerLink:
     def __init__(self) -> None:
         self._taps: list[_Tap] = []
         self._observers: list[_Observer] = []
+        self._rules: list[_Rule] = []
+        self._delayed: list[tuple[int, DecodedFrame]] = []
+        self._reorder_buffer: list[tuple[int, DecodedFrame]] = []
+        self._reorder_counter = 0
+        self._now_ms = 0
+        self.last_outgoing: Optional[DecodedFrame] = None
         self.protection = ProtectionTracker()
 
     def tap(self, predicate: Predicate, callback: Callable[[DecodedFrame], None]) -> None:
@@ -58,15 +80,64 @@ class AttackerLink:
             },
             "taps": len(self._taps),
             "observers": len(self._observers),
+            "rules": [r.kind for r in self._rules],
         }
 
-    def _dispatch(self, frame: DecodedFrame) -> None:
+    def drop(self, predicate: Predicate) -> None:
+        self._rules.append(_Rule(predicate, "drop", {}))
+
+    def delay(self, predicate: Predicate, ms: int) -> None:
+        self._rules.append(_Rule(predicate, "delay", {"ms": ms}))
+
+    def reorder(self, predicate: Predicate, *, after: int) -> None:
+        self._rules.append(_Rule(predicate, "reorder", {"after": after, "remaining": after}))
+
+    def reroute(self, predicate: Predicate, *, new_dst: str) -> None:
+        self._rules.append(_Rule(predicate, "reroute", {"new_dst": new_dst}))
+
+    def _deliver(self, frame: DecodedFrame) -> None:
+        self.last_outgoing = frame
         for t in self._taps:
             if t.predicate(frame):
                 t.callback(frame)
         for o in list(self._observers):
             if o.predicate(frame):
                 o.queue.put_nowait(frame)
+
+    def _dispatch(self, frame: DecodedFrame) -> DispatchOutcome:
+        applicable = [r for r in self._rules if r.predicate(frame)]
+        for r in applicable:
+            if r.kind == "drop":
+                return DispatchOutcome.DROPPED
+            if r.kind == "reroute":
+                rerouted = replace(frame, dst=r.params["new_dst"])
+                self._deliver(rerouted)
+                return DispatchOutcome.REROUTED
+            if r.kind == "delay":
+                self._delayed.append((self._now_ms + r.params["ms"], frame))
+                return DispatchOutcome.DELAYED
+            if r.kind == "reorder":
+                self._reorder_buffer.append((r.params["remaining"], frame))
+                return DispatchOutcome.DELAYED
+        self._deliver(frame)
+        self._advance_reorder_counters()
+        return DispatchOutcome.DELIVERED
+
+    def _advance_reorder_counters(self) -> None:
+        new_buffer: list[tuple[int, DecodedFrame]] = []
+        for remaining, fr in self._reorder_buffer:
+            if remaining <= 1:
+                self._deliver(fr)
+            else:
+                new_buffer.append((remaining - 1, fr))
+        self._reorder_buffer = new_buffer
+
+    async def _tick(self, ms: int) -> None:
+        self._now_ms += ms
+        ready = [f for due, f in self._delayed if due <= self._now_ms]
+        self._delayed = [(due, f) for due, f in self._delayed if due > self._now_ms]
+        for f in ready:
+            self._deliver(f)
 
     def _observe_close(self) -> None:
         for o in self._observers:

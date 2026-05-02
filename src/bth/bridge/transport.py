@@ -27,11 +27,11 @@ class TransportSpec:
     address: str = ""
 
     @classmethod
-    def mock(cls) -> "TransportSpec":
+    def mock(cls) -> TransportSpec:
         return cls(kind=TransportKind.MOCK)
 
     @classmethod
-    def from_string(cls, s: str) -> "TransportSpec":
+    def from_string(cls, s: str) -> TransportSpec:
         if s.startswith("usb:"):
             return cls(kind=TransportKind.USB, address=s[4:])
         if s.startswith("hci-socket:"):

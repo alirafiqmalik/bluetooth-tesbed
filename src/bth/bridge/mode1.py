@@ -16,7 +16,7 @@ from bumble.host import Host
 
 from bth.bridge.observer import HciObserver
 from bth.bridge.transport import MockRfMedium, TransportKind, TransportSpec
-from bth.nodes.node import Node, NodeRole, PairingConfig, IoCapability
+from bth.nodes.node import IoCapability, Node, NodeRole, PairingConfig
 from bth.observability.btsnoop import BtsnoopWriter
 from bth.observability.clock import FakeClock
 from bth.observability.event_log import EventLog
@@ -97,6 +97,7 @@ async def build_mode1_testbed(
     require physical HCI adapters and are not handled here yet.
     """
     work_dir = Path(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
     clock = FakeClock()
     event_log = EventLog(path=work_dir / "events.jsonl", clock=clock)
 

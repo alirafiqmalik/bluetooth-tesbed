@@ -11,11 +11,11 @@ from __future__ import annotations
 
 import asyncio
 from collections import defaultdict
+from collections.abc import Callable, Coroutine
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Coroutine
+from typing import Any
 
-from bumble.controller import Controller
 from bumble.core import PhysicalTransport
 from bumble.device import Device
 from bumble.host import Host
@@ -56,7 +56,7 @@ class Mode2Testbed:
         """Connect the mock central to the peripheral and emit a log event."""
         assert self._mock_central_device is not None
         assert self._peripheral_device is not None
-        conn = await self._mock_central_device.connect(
+        await self._mock_central_device.connect(
             self._peripheral_device.public_address,
             transport=PhysicalTransport.BR_EDR,
         )
@@ -143,6 +143,7 @@ async def build_mode2_testbed(
         )
 
     work_dir = Path(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
     clock = FakeClock()
 
     # Event log shared by all parties in this testbed.

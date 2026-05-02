@@ -4,7 +4,9 @@ Spec §13.4. Uses mock central (CI-safe). Replace TransportSpec.mock() with
 a real transport on a machine with a USB dongle and a real central device.
 """
 import json
+
 import pytest
+
 from bth.bridge.mode2 import build_mode2_testbed
 from bth.bridge.transport import TransportSpec
 

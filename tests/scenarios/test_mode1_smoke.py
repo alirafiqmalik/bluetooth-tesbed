@@ -5,10 +5,11 @@ with TransportSpec.from_string("usb:N") on a machine with USB dongles to
 run against a real headphone.
 """
 import json
+
 import pytest
+
 from bth.bridge.mode1 import build_mode1_testbed
 from bth.bridge.transport import TransportSpec
-
 
 _TRANSPORTS = {
     "laptop1": TransportSpec.mock(),

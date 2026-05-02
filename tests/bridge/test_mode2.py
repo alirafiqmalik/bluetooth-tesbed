@@ -1,5 +1,6 @@
 import pytest
-from bth.bridge.mode2 import Mode2Testbed, build_mode2_testbed
+
+from bth.bridge.mode2 import build_mode2_testbed
 from bth.bridge.transport import TransportSpec
 
 

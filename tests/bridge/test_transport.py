@@ -1,5 +1,6 @@
 import pytest
-from bth.bridge.transport import TransportKind, TransportSpec, MockRfMedium
+
+from bth.bridge.transport import MockRfMedium, TransportKind, TransportSpec
 
 
 def test_mock_spec_factory():

@@ -1,6 +1,7 @@
 import pytest
-from bth.bridge.mode1 import Mode1Testbed, build_mode1_testbed
-from bth.bridge.transport import MockRfMedium, TransportSpec
+
+from bth.bridge.mode1 import build_mode1_testbed
+from bth.bridge.transport import TransportSpec
 
 
 @pytest.mark.asyncio

@@ -1,8 +1,7 @@
 import pytest
-from bumble.controller import Controller
+from bumble.core import PhysicalTransport
 from bumble.device import Device
 from bumble.host import Host
-from bumble.core import PhysicalTransport
 
 from bth.bridge.observer import HciObserver
 from bth.bridge.transport import MockRfMedium

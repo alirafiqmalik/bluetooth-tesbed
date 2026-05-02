@@ -1,7 +1,14 @@
 import pytest
+
 from bth.nodes.multipoint_policy import (
-    MultipointPolicy, Accept, Reject, DisconnectAndAccept,
-    Allow, Suspend, PreemptA2dp, ReconnectPlan,
+    Accept,
+    Allow,
+    DisconnectAndAccept,
+    MultipointPolicy,
+    PreemptA2dp,
+    ReconnectPlan,
+    Reject,
+    Suspend,
 )
 
 

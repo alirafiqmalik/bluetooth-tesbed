@@ -1,5 +1,6 @@
 import pytest
-from bth.pairing.link_key_cache import LinkKeyCache, LinkKeyEntry
+
+from bth.pairing.link_key_cache import LinkKeyCache
 
 
 def test_empty_cache_no_keys():

@@ -1,5 +1,6 @@
 import pytest
-from bth.nodes.node import Node, NodeRole, IoCapability, PairingConfig
+
+from bth.nodes.node import IoCapability, Node, NodeRole, PairingConfig
 
 
 def test_node_default_central():

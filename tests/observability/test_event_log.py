@@ -1,5 +1,7 @@
 import json
+
 import pytest
+
 from bth.observability.clock import FakeClock
 from bth.observability.event_log import EventLog
 
@@ -33,7 +35,7 @@ def test_seq_monotonic(log):
     log.emit("b")
     log.emit("c")
     log.flush()
-    seqs = [json.loads(l)["seq"] for l in log.path.read_text().strip().splitlines()]
+    seqs = [json.loads(line)["seq"] for line in log.path.read_text().strip().splitlines()]
     assert seqs == [0, 1, 2]
 
 

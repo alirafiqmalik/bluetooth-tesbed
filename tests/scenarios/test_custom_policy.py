@@ -5,7 +5,10 @@ Spec §13.5.
 import pytest
 
 from bth.nodes.multipoint_policy import (
-    Accept, Allow, MultipointPolicy, ReconnectPlan,
+    Accept,
+    Allow,
+    MultipointPolicy,
+    ReconnectPlan,
 )
 
 

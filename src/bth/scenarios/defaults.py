@@ -92,7 +92,7 @@ _DEFAULT_ADDRESSES = {
 
 async def build_default_testbed(*, work_dir: Path, clock: Clock | None = None) -> Testbed:
     clock = clock or FakeClock()
-    work_dir.mkdir(parents=True, exist_ok=True)
+    work_dir.mkdir(parents=True, exist_ok=True)  # noqa: ASYNC240
 
     event_log = EventLog(path=work_dir / "events.jsonl", clock=clock)
     link = AttackerLink()

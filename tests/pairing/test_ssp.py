@@ -1,4 +1,5 @@
 import pytest
+
 from bth.nodes.node import IoCapability
 from bth.pairing.ssp import SspMode, choose_ssp_mode
 

@@ -1,5 +1,7 @@
 import struct
+
 import pytest
+
 from bth.observability.btsnoop import BtsnoopWriter
 from bth.observability.clock import FakeClock
 

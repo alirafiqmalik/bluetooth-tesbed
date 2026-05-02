@@ -5,10 +5,11 @@ state, node identities, and (optionally) the head of the event log.
 """
 from __future__ import annotations
 
-from typing import Any, Iterable, Optional
+from collections.abc import Iterable
+from typing import Any
 
 
-def take_snapshot(*, link, nodes: Iterable, event_log: Optional[Any]) -> dict:
+def take_snapshot(*, link, nodes: Iterable, event_log: Any | None) -> dict:
     snap: dict = {
         "link": link.snapshot(),
         "nodes": [

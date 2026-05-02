@@ -1,4 +1,4 @@
-from bth.profiles.avrcp import AvrcpCommand, AvrcpMessage, encode, decode
+from bth.profiles.avrcp import AvrcpCommand, AvrcpMessage, decode, encode
 
 
 def test_avrcp_play():

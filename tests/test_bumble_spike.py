@@ -5,11 +5,11 @@ learning/regression check that the bumble version we depend on still does what
 we think. If bumble's API changes, this is the first thing to fail and adapt.
 """
 import pytest
+from bumble.controller import Controller
 from bumble.core import PhysicalTransport
 from bumble.device import Device
 from bumble.host import Host
 from bumble.link import LocalLink
-from bumble.controller import Controller
 
 
 @pytest.mark.asyncio

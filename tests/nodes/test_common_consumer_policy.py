@@ -1,7 +1,13 @@
 import pytest
+
 from bth.nodes.common_consumer_policy import CommonConsumerPolicy
 from bth.nodes.multipoint_policy import (
-    Accept, DisconnectAndAccept, Allow, Suspend, PreemptA2dp, ReconnectPlan,
+    Accept,
+    Allow,
+    DisconnectAndAccept,
+    PreemptA2dp,
+    ReconnectPlan,
+    Suspend,
 )
 
 

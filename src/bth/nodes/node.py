@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from bth.nodes.multipoint_policy import MultipointPolicy
@@ -34,7 +34,7 @@ class IoCapability(Enum):
 class PairingConfig:
     io_capability: IoCapability = IoCapability.DISPLAY_YES_NO
     allow_legacy: bool = False
-    oob_data: Optional[bytes] = None
+    oob_data: bytes | None = None
 
 
 @dataclass
@@ -44,7 +44,7 @@ class Node:
     role: NodeRole
     profiles: frozenset[str] = frozenset()
     pairing: PairingConfig = field(default_factory=PairingConfig)
-    policy: Optional["MultipointPolicy"] = None
+    policy: MultipointPolicy | None = None
 
     def __post_init__(self):
         if not _BD_ADDR_RE.match(self.address):

@@ -4,12 +4,12 @@ Verifies that when two bumble Controllers communicate over AttackerLink,
 tap() callbacks receive at least one ACL frame during a BR/EDR L2CAP
 channel setup.
 """
+import bumble.l2cap as l2cap
 import pytest
 from bumble.controller import Controller
 from bumble.core import PhysicalTransport
 from bumble.device import Device
 from bumble.host import Host
-import bumble.l2cap as l2cap
 
 from bth.link.attacker_link import AttackerLink
 from bth.link.predicates import acl

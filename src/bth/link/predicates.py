@@ -6,7 +6,7 @@ stays readable: `acl() & encrypted(False)`, `~lmp(opcode=0x10)`, etc.
 """
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from bth.link.decoders import DecodedFrame, FrameLayer
 
@@ -18,13 +18,13 @@ class Predicate:
     def __call__(self, frame: DecodedFrame) -> bool:
         return self._fn(frame)
 
-    def __and__(self, other: "Predicate") -> "Predicate":
+    def __and__(self, other: Predicate) -> Predicate:
         return Predicate(lambda f: self(f) and other(f))
 
-    def __or__(self, other: "Predicate") -> "Predicate":
+    def __or__(self, other: Predicate) -> Predicate:
         return Predicate(lambda f: self(f) or other(f))
 
-    def __invert__(self) -> "Predicate":
+    def __invert__(self) -> Predicate:
         return Predicate(lambda f: not self(f))
 
 

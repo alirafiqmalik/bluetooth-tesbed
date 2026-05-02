@@ -9,9 +9,9 @@ unsafe=True is passed.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator, Callable
 from dataclasses import replace
 from enum import Enum
-from typing import AsyncIterator, Callable, Optional
 
 from bumble import core
 from bumble.link import LocalLink
@@ -60,7 +60,7 @@ class AttackerLink(LocalLink):
         self._reorder_buffer: list[tuple[int, DecodedFrame]] = []
         self._reorder_counter = 0
         self._now_ms = 0
-        self.last_outgoing: Optional[DecodedFrame] = None
+        self.last_outgoing: DecodedFrame | None = None
         self.protection = ProtectionTracker()
         self._primitive_log_hooks: list[Callable[[dict], None]] = []
 
@@ -225,7 +225,9 @@ class AttackerLink(LocalLink):
         for h in self._primitive_log_hooks:
             h(rec)
 
-    def _check_or_raise(self, *, primitive: str, pair: tuple[str, str], unsafe: bool) -> ProtectionLevel:
+    def _check_or_raise(
+        self, *, primitive: str, pair: tuple[str, str], unsafe: bool
+    ) -> ProtectionLevel:
         level = self.protection.get(pair)
         if level is not ProtectionLevel.NONE and not unsafe:
             raise ThreatModelViolation(
@@ -234,7 +236,7 @@ class AttackerLink(LocalLink):
             )
         return level
 
-    def replay(self, frame: DecodedFrame, *, to: Optional[str] = None,
+    def replay(self, frame: DecodedFrame, *, to: str | None = None,
                count: int = 1, after_ms: int = 0) -> None:
         pair = (frame.src, frame.dst)
         level = self.protection.get(pair)

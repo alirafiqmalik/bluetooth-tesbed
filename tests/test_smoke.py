@@ -9,4 +9,4 @@ def test_bth_importable():
 def test_bumble_importable():
     import bumble
     import bumble.device  # noqa: F401
-    import bumble.link    # noqa: F401
+    import bumble.link  # noqa: F401

@@ -1,5 +1,5 @@
-import asyncio
 import pytest
+
 from bth.link.attacker_link import AttackerLink, DispatchOutcome
 from bth.link.decoders import DecodedFrame, FrameLayer
 from bth.link.predicates import acl, lmp

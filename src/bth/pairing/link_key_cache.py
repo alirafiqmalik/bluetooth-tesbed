@@ -6,8 +6,8 @@ the relevant case for cross-host link-key-reuse experiments in multipoint).
 """
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from typing import Iterator, Mapping
 
 
 @dataclass(frozen=True)
@@ -41,7 +41,7 @@ class LinkKeyCache:
         return iter(self._store.values())
 
     @classmethod
-    def partially_primed(cls, keys: Mapping[str, bytes], *, key_type: str) -> "LinkKeyCache":
+    def partially_primed(cls, keys: Mapping[str, bytes], *, key_type: str) -> LinkKeyCache:
         c = cls()
         for addr, k in keys.items():
             c.put(addr, k, key_type=key_type)

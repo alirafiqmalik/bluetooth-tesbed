@@ -9,8 +9,8 @@ module is a thin typed wrapper that carries the PIN policy onto the Node.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping, Optional
 
 
 @dataclass(frozen=True)
@@ -21,14 +21,14 @@ class LegacyPinPolicy:
     _per_peer: dict[str, str] | None = None
 
     @classmethod
-    def fixed(cls, pin: str) -> "LegacyPinPolicy":
+    def fixed(cls, pin: str) -> LegacyPinPolicy:
         return cls(_fixed=pin)
 
     @classmethod
-    def per_peer(cls, mapping: Mapping[str, str]) -> "LegacyPinPolicy":
+    def per_peer(cls, mapping: Mapping[str, str]) -> LegacyPinPolicy:
         return cls(_per_peer={k.upper(): v for k, v in mapping.items()})
 
-    def pin_for_peer(self, address: str) -> Optional[str]:
+    def pin_for_peer(self, address: str) -> str | None:
         if self._fixed is not None:
             return self._fixed
         if self._per_peer is not None:

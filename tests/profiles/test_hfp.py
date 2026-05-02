@@ -1,6 +1,12 @@
 import pytest
+
 from bth.profiles.hfp import (
-    HfpAt, ScoToken, encode_at, decode_at, encode_sco, decode_sco,
+    HfpAt,
+    ScoToken,
+    decode_at,
+    decode_sco,
+    encode_at,
+    encode_sco,
 )
 
 

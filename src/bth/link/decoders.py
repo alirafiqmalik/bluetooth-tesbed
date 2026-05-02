@@ -10,7 +10,6 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 class FrameLayer(Enum):
@@ -36,8 +35,8 @@ class DecodedFrame:
     encrypted: bool
     authenticated: bool
     raw: bytes
-    handle: Optional[int] = None
-    opcode: Optional[int] = None
+    handle: int | None = None
+    opcode: int | None = None
     payload: bytes = b""
     extras: dict = field(default_factory=dict)
 

@@ -1,7 +1,18 @@
 from bth.link.decoders import DecodedFrame, FrameLayer
 from bth.link.predicates import (
-    Predicate, acl, lmp, l2cap_signaling,
-    src as src_p, dst as dst_p, between, encrypted as enc_p,
+    acl,
+    between,
+    l2cap_signaling,
+    lmp,
+)
+from bth.link.predicates import (
+    dst as dst_p,
+)
+from bth.link.predicates import (
+    encrypted as enc_p,
+)
+from bth.link.predicates import (
+    src as src_p,
 )
 
 

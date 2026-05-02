@@ -1,4 +1,5 @@
 import pytest
+
 from bth.link.attacker_link import AttackerLink
 from bth.link.decoders import DecodedFrame, FrameLayer
 from bth.link.exceptions import ThreatModelViolation
@@ -59,4 +60,7 @@ def test_replay_always_allowed_logs_protection_level():
     link.on_primitive_log(notes.append)
     link.replay(captured)
     assert link.last_outgoing is not None
-    assert any(n["primitive"] == "replay" and "encrypted_authenticated" in str(n).lower() for n in notes)
+    assert any(
+        n["primitive"] == "replay" and "encrypted_authenticated" in str(n).lower()
+        for n in notes
+    )

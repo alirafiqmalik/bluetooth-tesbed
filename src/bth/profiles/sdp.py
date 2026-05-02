@@ -28,7 +28,9 @@ def a2dp_source_record() -> ServiceRecord:
 
 
 def avrcp_target_record() -> ServiceRecord:
-    return ServiceRecord(profile="AVRCP", role="target", service_class_uuids=(_BASE.format(0x110C),))
+    return ServiceRecord(
+        profile="AVRCP", role="target", service_class_uuids=(_BASE.format(0x110C),)
+    )
 
 
 def hfp_hf_record() -> ServiceRecord:

@@ -1,4 +1,5 @@
 import pytest
+
 from bth.link.attacker_link import AttackerLink
 from bth.link.decoders import DecodedFrame, FrameLayer
 from bth.link.predicates import acl

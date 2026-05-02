@@ -5,7 +5,11 @@ Spec §13.1 — pair, connect, A2DP source switch, HFP preempt, power-cycle reco
 import pytest
 
 from bth.nodes.multipoint_policy import (
-    Accept, Allow, DisconnectAndAccept, PreemptA2dp, Suspend,
+    Accept,
+    Allow,
+    DisconnectAndAccept,
+    PreemptA2dp,
+    Suspend,
 )
 
 
@@ -27,7 +31,8 @@ async def test_full_multipoint_timeline(testbed):
 
     # Phase 5: laptop1 reclaims A2DP (suspends phone), then phone HFP preempts
     assert await testbed.a2dp_start(testbed.laptop1) == Suspend(other="phone")
-    assert await testbed.hfp_call(testbed.phone, direction="incoming") == PreemptA2dp(other="laptop1")
+    hfp_decision = await testbed.hfp_call(testbed.phone, direction="incoming")
+    assert hfp_decision == PreemptA2dp(other="laptop1")
 
     # Phase 6: phone2 connects — both slots full, evict LRU
     [d3] = await testbed.connect(testbed.phone2)

@@ -1,5 +1,6 @@
 import pytest
-from bth.nodes.multipoint_policy import Allow, Suspend, PreemptA2dp
+
+from bth.nodes.multipoint_policy import Allow, PreemptA2dp, Suspend
 
 
 @pytest.mark.asyncio

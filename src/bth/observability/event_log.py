@@ -8,8 +8,9 @@ under FakeClock timing.
 from __future__ import annotations
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 from bth.observability.clock import Clock
 
@@ -39,7 +40,9 @@ class EventLog:
     def close(self) -> None:
         self._fh.close()
 
-    def query(self, *, kind_prefix: str | None = None, kind: str | None = None) -> Iterator[dict[str, Any]]:
+    def query(
+        self, *, kind_prefix: str | None = None, kind: str | None = None
+    ) -> Iterator[dict[str, Any]]:
         for r in self._records:
             if kind is not None and r["kind"] != kind:
                 continue

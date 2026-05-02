@@ -1,4 +1,5 @@
 import pytest
+
 from bth.pairing.legacy import LegacyPairing, LegacyPinPolicy
 
 

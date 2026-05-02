@@ -11,9 +11,17 @@ from __future__ import annotations
 from collections import OrderedDict
 
 from bth.nodes.multipoint_policy import (
-    A2dpDecision, Accept, Allow, ConnectionDecision, DisconnectAndAccept,
-    HfpDecision, MultipointPolicy, PreemptA2dp, ReconnectPlan,
-    RoleSwitchDecision, Suspend,
+    A2dpDecision,
+    Accept,
+    Allow,
+    ConnectionDecision,
+    DisconnectAndAccept,
+    HfpDecision,
+    MultipointPolicy,
+    PreemptA2dp,
+    ReconnectPlan,
+    RoleSwitchDecision,
+    Suspend,
 )
 
 

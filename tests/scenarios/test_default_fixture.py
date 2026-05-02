@@ -1,4 +1,5 @@
 import pytest
+
 from bth.nodes.node import NodeRole
 
 

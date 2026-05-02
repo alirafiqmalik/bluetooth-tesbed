@@ -1,7 +1,8 @@
-import pytest
 from bth.link.decoders import (
-    DecodedFrame, FrameLayer,
-    decode_hci_acl, decode_lmp,
+    DecodedFrame,
+    FrameLayer,
+    decode_hci_acl,
+    decode_lmp,
 )
 
 

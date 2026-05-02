@@ -23,7 +23,9 @@ class SspMode(Enum):
     OOB = "oob"
 
 
-_DISPLAY_CAPABLE = {IoCapability.DISPLAY_ONLY, IoCapability.DISPLAY_YES_NO, IoCapability.KEYBOARD_DISPLAY}
+_DISPLAY_CAPABLE = {
+    IoCapability.DISPLAY_ONLY, IoCapability.DISPLAY_YES_NO, IoCapability.KEYBOARD_DISPLAY
+}
 _INPUT_CAPABLE = {IoCapability.KEYBOARD_ONLY, IoCapability.KEYBOARD_DISPLAY}
 _YES_NO_CAPABLE = {IoCapability.DISPLAY_YES_NO, IoCapability.KEYBOARD_DISPLAY}
 

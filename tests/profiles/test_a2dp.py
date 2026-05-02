@@ -1,7 +1,11 @@
 from bth.profiles.a2dp import (
-    AvdtpSignal, AvdtpCommand, MediaToken,
-    encode_avdtp_signal, decode_avdtp_signal,
-    encode_media_token, decode_media_token,
+    AvdtpCommand,
+    AvdtpSignal,
+    MediaToken,
+    decode_avdtp_signal,
+    decode_media_token,
+    encode_avdtp_signal,
+    encode_media_token,
 )
 
 

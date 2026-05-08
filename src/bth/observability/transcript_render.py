@@ -60,3 +60,51 @@ def render_transcript(src: Path, dst: Path, *, run_id: str) -> None:
             body = _scenario_line(rec)
         lines.append(f"{prefix}  {body}")
     Path(dst).write_text("\n".join(lines) + "\n")
+
+
+def render_summary(src: Path, dst: Path, *, run_id: str) -> None:
+    frames = 0
+    by_sender: dict[str, int] = {}
+    pairings: list[list[str]] = []
+    keys: set[str] = set()
+    encryption_upgrades = 0
+    violations: list[dict] = []
+
+    for raw in Path(src).read_text().splitlines():
+        if not raw.strip():
+            continue
+        rec = json.loads(raw)
+        kind = rec["kind"]
+        if kind == "frame":
+            frames += 1
+            by_sender[rec["sender"]] = by_sender.get(rec["sender"], 0) + 1
+        elif kind == "crypto.pairing_complete":
+            pairings.append(rec.get("parties", []))
+            if "produces" in rec:
+                keys.add(rec["produces"])
+        elif kind == "crypto.encryption_enabled":
+            encryption_upgrades += 1
+            if "key_ref" in rec:
+                keys.add(rec["key_ref"])
+        elif kind == "crypto.threat_violation":
+            violations.append(rec)
+
+    lines = [
+        f"# Run summary — {run_id}",
+        "",
+        f"frames: {frames}",
+        f"  by sender: {by_sender}",
+        f"pairings: {len(pairings)}",
+    ]
+    for p in pairings:
+        lines.append(f"  - {p}")
+    lines += [
+        f"encryption upgrades: {encryption_upgrades}",
+        f"established keys ({len(keys)}):",
+    ]
+    for k in sorted(keys):
+        lines.append(f"  - {k}")
+    lines.append(f"threat violations: {len(violations)}")
+    for v in violations:
+        lines.append(f"  - {v}")
+    Path(dst).write_text("\n".join(lines) + "\n")

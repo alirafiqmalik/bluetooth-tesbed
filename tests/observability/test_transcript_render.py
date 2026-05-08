@@ -42,3 +42,31 @@ def test_render_basic_frames_and_crypto(tmp_path: Path) -> None:
     assert "LK_headphone<->linux" in text
     assert "🔓decrypted" in text
     assert "ENC{" in text
+
+
+def test_render_summary(tmp_path: Path) -> None:
+    src = tmp_path / "transcript.jsonl"
+    _write_jsonl(src, [
+        {"t_ms": 0, "seq": 0, "kind": "frame", "sender": "linux",
+         "receiver": "headphone", "layer": "hci_acl",
+         "encrypted": False, "decrypted_by_attacker": False},
+        {"t_ms": 50, "seq": 1, "kind": "crypto.pairing_complete",
+         "parties": ["headphone", "linux"], "produces": "LK_headphone<->linux"},
+        {"t_ms": 60, "seq": 2, "kind": "crypto.encryption_enabled",
+         "parties": ["headphone", "linux"], "key_ref": "LK_headphone<->linux"},
+        {"t_ms": 70, "seq": 3, "kind": "frame", "sender": "headphone",
+         "receiver": "linux", "layer": "l2cap",
+         "encrypted": True, "decrypted_by_attacker": True},
+    ])
+
+    from bth.observability.transcript_render import render_summary
+    out = tmp_path / "summary.txt"
+    render_summary(src, out, run_id="run-1")
+    text = out.read_text()
+
+    assert "run-1" in text
+    assert "frames: 2" in text
+    assert "pairings: 1" in text
+    assert "encryption upgrades: 1" in text
+    assert "threat violations: 0" in text
+    assert "LK_headphone<->linux" in text

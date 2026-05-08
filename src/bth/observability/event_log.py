@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from bth.observability.clock import Clock
 
@@ -21,7 +21,11 @@ class EventLog:
         self._clock = clock
         self._seq = 0
         self._records: list[dict[str, Any]] = []
+        self._subscribers: list[Callable[[dict[str, Any]], None]] = []
         self._fh = self.path.open("w", buffering=1)
+
+    def subscribe(self, callback: Callable[[dict[str, Any]], None]) -> None:
+        self._subscribers.append(callback)
 
     def emit(self, kind: str, **fields: Any) -> None:
         rec: dict[str, Any] = {
@@ -33,6 +37,8 @@ class EventLog:
         self._seq += 1
         self._records.append(rec)
         self._fh.write(json.dumps(rec) + "\n")
+        for cb in self._subscribers:
+            cb(rec)
 
     def flush(self) -> None:
         self._fh.flush()

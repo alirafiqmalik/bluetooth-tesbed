@@ -130,3 +130,20 @@ def test_scenario_event_recorded(tmp_path: Path) -> None:
     scen = [o for o in objs if o["kind"] == "scenario.connection.decision"]
     assert len(scen) == 1
     assert scen[0]["central"] == "linux"
+
+
+def test_close_renders_text_artifacts(tmp_path: Path) -> None:
+    work_dir = tmp_path
+    event_log = EventLog(path=work_dir / "events.jsonl", clock=FakeClock())
+    rec = TranscriptRecorder(work_dir, _link_stub(), event_log,
+                             {"AA:01": "linux", "AA:02": "headphone"})
+    f = DecodedFrame(layer=FrameLayer.HCI_ACL, src="AA:01", dst="AA:02",
+                     encrypted=False, authenticated=False, raw=b"\x00")
+    rec.on_frame(f)
+    rec.close()
+
+    assert (work_dir / "transcript.jsonl").exists()
+    assert (work_dir / "transcript.txt").exists()
+    assert (work_dir / "summary.txt").exists()
+    txt = (work_dir / "transcript.txt").read_text()
+    assert "linux" in txt and "headphone" in txt

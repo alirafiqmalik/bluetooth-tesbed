@@ -13,6 +13,7 @@ from typing import Any
 from bth.link.decoders import DecodedFrame
 from bth.link.predicates import acl
 from bth.observability.event_log import EventLog
+from bth.observability.transcript_render import render_summary, render_transcript
 
 
 class TranscriptRecorder:
@@ -22,6 +23,8 @@ class TranscriptRecorder:
         link: Any,
         event_log: EventLog,
         name_by_addr: dict[str, str],
+        *,
+        run_id: str | None = None,
     ) -> None:
         self._work_dir = Path(work_dir)
         self._work_dir.mkdir(parents=True, exist_ok=True)
@@ -30,6 +33,7 @@ class TranscriptRecorder:
         self._records: list[dict[str, Any]] = []
         self._fh = (self._work_dir / "transcript.jsonl").open("w", buffering=1)
         self._seen_encrypted_pairs: set[tuple[str, str]] = set()
+        self._run_id = run_id or self._work_dir.name
         link.tap(acl(), self.on_frame)
 
     def _name(self, addr: str) -> str:
@@ -102,3 +106,6 @@ class TranscriptRecorder:
 
     def close(self) -> None:
         self._fh.close()
+        src = self._work_dir / "transcript.jsonl"
+        render_transcript(src, self._work_dir / "transcript.txt", run_id=self._run_id)
+        render_summary(src, self._work_dir / "summary.txt", run_id=self._run_id)

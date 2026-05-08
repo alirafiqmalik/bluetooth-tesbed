@@ -39,8 +39,12 @@ def test_on_frame_writes_jsonl_record(tmp_path: Path) -> None:
     rec.close()
 
     lines = (work_dir / "transcript.jsonl").read_text().splitlines()
-    assert len(lines) == 1
-    obj = json.loads(lines[0])
+    # encrypted frame emits a crypto.encryption_enabled synth record first
+    assert len(lines) == 2
+    enc = json.loads(lines[0])
+    assert enc["kind"] == "crypto.encryption_enabled"
+    assert sorted(enc["parties"]) == ["headphone", "linux"]
+    obj = json.loads(lines[1])
     assert obj["kind"] == "frame"
     assert obj["sender"] == "linux"
     assert obj["receiver"] == "headphone"
@@ -63,3 +67,66 @@ def test_unknown_addr_falls_back_to_address(tmp_path: Path) -> None:
     obj = json.loads((work_dir / "transcript.jsonl").read_text().splitlines()[0])
     assert obj["sender"] == "AA:BB:CC:DD:EE:FF"
     assert obj["receiver"] == "11:22:33:44:55:66"
+
+
+def test_pairing_complete_event_recorded(tmp_path: Path) -> None:
+    work_dir = tmp_path
+    event_log = EventLog(path=work_dir / "events.jsonl", clock=FakeClock())
+    rec = TranscriptRecorder(work_dir, _link_stub(), event_log, {})
+    event_log.subscribe(rec.on_event)
+
+    event_log.emit("pairing.complete", peripheral="headphone", central="linux")
+    rec.close()
+
+    objs = [json.loads(l) for l in (work_dir / "transcript.jsonl").read_text().splitlines()]
+    crypto = [o for o in objs if o["kind"] == "crypto.pairing_complete"]
+    assert len(crypto) == 1
+    assert crypto[0]["parties"] == ["headphone", "linux"]
+    assert crypto[0]["produces"] == "LK_headphone<->linux"
+
+
+def test_first_encrypted_frame_synthesises_encryption_enabled(tmp_path: Path) -> None:
+    work_dir = tmp_path
+    event_log = EventLog(path=work_dir / "events.jsonl", clock=FakeClock())
+    rec = TranscriptRecorder(work_dir, _link_stub(), event_log,
+                             {"AA:01": "linux", "AA:02": "headphone"})
+    f = DecodedFrame(layer=FrameLayer.HCI_ACL, src="AA:01", dst="AA:02",
+                     encrypted=True, authenticated=True, raw=b"")
+    rec.on_frame(f)
+    rec.on_frame(f)  # second encrypted frame on same pair: no new synth event
+    rec.close()
+
+    objs = [json.loads(l) for l in (work_dir / "transcript.jsonl").read_text().splitlines()]
+    enc = [o for o in objs if o["kind"] == "crypto.encryption_enabled"]
+    assert len(enc) == 1
+    assert sorted(enc[0]["parties"]) == ["headphone", "linux"]
+
+
+def test_threat_violation_event_recorded(tmp_path: Path) -> None:
+    work_dir = tmp_path
+    event_log = EventLog(path=work_dir / "events.jsonl", clock=FakeClock())
+    rec = TranscriptRecorder(work_dir, _link_stub(), event_log, {})
+    event_log.subscribe(rec.on_event)
+
+    event_log.emit("threat_model.violation", reason="rewrite of encrypted frame")
+    rec.close()
+
+    objs = [json.loads(l) for l in (work_dir / "transcript.jsonl").read_text().splitlines()]
+    viol = [o for o in objs if o["kind"] == "crypto.threat_violation"]
+    assert len(viol) == 1
+    assert viol[0]["reason"] == "rewrite of encrypted frame"
+
+
+def test_scenario_event_recorded(tmp_path: Path) -> None:
+    work_dir = tmp_path
+    event_log = EventLog(path=work_dir / "events.jsonl", clock=FakeClock())
+    rec = TranscriptRecorder(work_dir, _link_stub(), event_log, {})
+    event_log.subscribe(rec.on_event)
+
+    event_log.emit("connection.decision", central="linux", decision="accept")
+    rec.close()
+
+    objs = [json.loads(l) for l in (work_dir / "transcript.jsonl").read_text().splitlines()]
+    scen = [o for o in objs if o["kind"] == "scenario.connection.decision"]
+    assert len(scen) == 1
+    assert scen[0]["central"] == "linux"

@@ -1,0 +1,3238 @@
+                        Date / Year-     Approved   Revision   Document No
+ BLUETOOTH DOC
+              ®         Month-Day
+                        2013-07-02       Adopted    V10        MPS_SPEC_V10
+ Prepared               e-mail address                         N.B.
+ Multi-Profile WG       multi-main@bluetooth.org
+
+
+
+
+                    MULTI PROFILE SPECIFICATION
+
+
+
+
+Abstract:
+
+The Multi-Profile Specification (MPS) specifies the behavior for Bluetooth
+devices supporting multiple Bluetooth profiles.
+BLUETOOTH SPECIFICATION                                                                           Page 2 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+Revision History
+ Revision        Date(yy-mm-dd)          Comments
+ D0.7 r01        11-07-26                First draft of V0.7 specification
+ D0.7 r02        11-08-17                Update scenarios and handle some V0.5 review comments
+ D0.7 r03        11-09-15                Removed scenarios with Chapter 5 revisions
+                                                                         st
+ D0.7 r04        11-10-01                F2F revisions; draft for V0.7 1 submission approval vote
+                                          st
+ D0.7 r05        11-10-18                1 MPWG review revisions and Denso/MCPC updates
+                                          nd
+ D0.7 r06        11-11-03                2 MPWG review revisions
+                                          rd
+ D.07r07         11-11-09                3 MPWG review revision
+                                          th
+ D.07r08         11-11-21                4 MPWG review revision – following changes –
+                                         4.1.1.1 - adding GAVDP_Suspend for clarity and consistency
+                                         4.1.7.1 – MSC diagrams updated to reflect the notion that changes
+                                         to HFP volume must not affect AV volume, and vice versa.
+                                         4.2.8 - adding a new scenario per Tamura-san: Terminate voice
+                                         call / data call during data communication and voice call
+                                         (old) 4.1.11 - removing for simplification purposes - HFP SLC
+                                         Connection during Audio Streaming
+                                         (headers´ numbering now updated)
+                                         5.1 - adding placeholder for SDP procedure
+                                         Aligned inconsistencies between PICS and Tables in Chapter 3
+                                         and 5
+ D.07r09         11-11-28                1.5.3 – Document terminology in conformance with IEEE rules and
+                                         the practice of the Bluetooth SIG is now included.
+                                         4.2.4 – 4.2.7 – Reference to QoS requirements set out in chapters
+                                         5.5 (A2DP) and 5.8 (DUN) are now made uniform.
+                                         5.2 – the word “required” is removed from the header L2CAP
+                                         feature.
+                                                                                             th
+ D07r10          11-11-30                Updates according to Matsuya-san‟s email Nov 30 :
+                                         removed column „other references‟ from table 2
+                                         aligned errors in table 2
+                                         removed old word comments from table 2
+ D07r11          11-11-30                Removed MPWG-internal Word comments from the document
+ D07r12          11-11-30                Inserted latest version of scenario Terminate voice call / data call
+                                         during data communication and voice call
+ D07r13          11-11-30                Accepted all changes for the v0.7 release
+ D07r14          12-03-28                Revisions from R13 review
+ D07r14          12-06-12                Updates from F2F in Vancouver
+ D07r14          12-07-02                Review R. Mosig with minor editorial updates
+ D07r14          12-07-04                MPWG approval for v0.7 to be released to Associate Members
+BLUETOOTH SPECIFICATION                                                                         Page 3 of 88
+Multi Profile Specification (MPS) v1.0
+
+ Revision        Date(yy-mm-dd)          Comments
+ D09r01          12-07-29                First v0.9 draft:
+                                             - Switched from .doc to .docx format
+                                             - Addressed BTI v0.7 comments according to
+                                                  MPS_v07r14_Review_Form_2012_07_28.xlsx
+                                             - Addressed open MPWG topics according to
+                                                  MPS_v09_LOP_2012_07_29.xlsx, especially:
+                                                      o Reworked Reject/Incoming call SD + MD
+                                                      o Removed Volume Control scenarios
+                                                      o Specified condition for PBAP scenario
+ D09r02          12-08-01                Changes during MPWG CC 2012-08-01
+ D09r03          12-08-03                Changes due to discussions on CC 2012-08-01:
+                                            - Clarified conditional dependency of multiple link feature
+                                            - Added section 2.5 with timers and specified DUN and PAN
+                                               IP data traffic halting
+                                            - Made reference to callsetup more generic in reject call
+                                               scenarios
+                                            - Merged the new SDP definition into the document
+                                            - Completed the referenced command descriptions in
+                                               Appendix A
+ D09r05          12-08-20                Updates after MPWG internal reviews, especially:
+                                            - Made references to underlying profile procedures more
+                                                generic (e.g. HFP callsetup, AVRCP GetPlayStatus, etc.)
+                                                in MSCs
+                                            - Added figure for DUN multi device in section 4.2
+                                            - Added text and clarified MSC
+                                            - Removed the content of 2.4 on Use Case illustrations
+ D09r06          12-08-21                Addressed further review comments:
+                                            - Merged acronym definitions in sections 1 and 7
+                                            - Revised AVRCP eL2CAP usage recommendation
+ D09r07          12-08-21                Corrected Device B requirements in section 4.1.6.2
+ D09r08          12-09-17                Preparation for BARB release (accepted all changes, updated
+                                         dates)
+ D09r09          12-09-17                Corrected core spec version reference in reference table in chapter
+                                         7
+ D09r10          12-10-13                Addressed BARB review comments
+ D09r11          12-10-14                Further addressed feedback from IOP and Reviews; recovered all
+                                         figures to be editable in Visio again
+ D09r12          12-10-17                Further addressed feedback from IOP and Reviews
+                                         Removed MPMD scenarios for Start Audio Streaming after play
+                                         and suspend Audio Streaming after Pause (MPSD scenarios
+                                         remained)
+ D09r13          12-10-19                Further addressed feedback from IOP and Reviews
+BLUETOOTH SPECIFICATION                                                                        Page 4 of 88
+Multi Profile Specification (MPS) v1.0
+
+ Revision        Date(yy-mm-dd)          Comments
+ D09r14          12-10-25                Update with results from MPWG CC
+                                         Removed HID requirements in lack of support from membership
+                                         Renamed „Multi Link Support‟ feature to „Multiple Connected
+                                         Devices‟
+                                         Simplified Table 6-1
+                                         removed the HFP requirement section
+ D09r15          12-11-14                Updated MSCs with WG internal comments
+ D09r16          12-12-04                Updated with MPWG internal review comments
+ D09r17          12-12-07                Updated with MPWG internal review comments
+ D09r18          12-12-07                Corrected AVDTP initial state in some MSCs
+ D09r19          12-12-26                Accepted all changes for BARB voting release
+ V09             13-01-29                Adopted as prototyping specification
+ V10r01          13-04-18                Draft v1.0:
+                                             - Removal of „Audio Streaming during SIM Access Session
+                                                 (MPSD)‟
+                                             - Changed wording of AVRCP Play Status Information
+                                                 (features)‟ to „AVRCP play status notification‟ for
+                                                 consistency
+                                             - Added a clarification to 4.1.8 that this does not define how
+                                                 other audio sources out of the scope of Bluetooth
+                                                 specifications are handled.
+                                             - Added reference to the audio quality description in section
+                                                 6.5 to clarify the wording “proper” in 4.4.1.2
+                                             - Audio Player picture in In Figure 2-1 has been changed for
+                                                 better recognition.
+                                             - Made the usage of the word „supported‟ more consistent in
+                                                 section 6.1 and „features‟ in table 6.2
+ V10r02          13-04-26                Editorial: removed remaining occurrences of the Word „SAP‟
+ V10r03          13-04-29                Editorial: removed references to FTP and OPP from Profile
+                                         Version table
+ V10r04          13-04-30                Corrected Company name in contributor table
+ V10r05          13-05-06                - change v1.0 to D1.0 in header
+                                         - change 'approved' in header to 'draft'
+ V10r05          13-05-10                Addressed comments from BARB review:
+                                             - Corrected page breaks throughout the document
+                                             - Corrected links and formatting of links after removal of
+                                                 SAP scenario
+                                             - Add ‘or later’ to core spec reference in section 7
+ V10             13-07-02                Adopted by BoD
+                                              Contributors
+
+ Name                                                 Company
+ Tim Howes                                            Accenture
+ Rüdiger Mosig                                        Berner & Mattner
+ Yoav Yanai                                           Berner & Mattner
+BLUETOOTH SPECIFICATION                                             Page 5 of 88
+Multi Profile Specification (MPS) v1.0
+
+ Name                                    Company
+ David Hughes                            Broadcom
+ David Trainor                           CSR
+ Burch Seymour                           Continental
+ Masashi Miura                           Denso
+ Toshiya Tamura                          Fujitsu limited
+ Robert Hrabak                           GM
+ Ahmad Nsour                             Harman
+ Takashi Yamazaki                        Harman
+ Samantha Stigleman                      Harman
+ Hideo Furukawa                          Honda
+ Glade Diviney                           iAnywhere
+ Hiroyuki Morimoto                       Mitsubishi
+ Naoki Shimizu                           Mitsubishi
+ Keith Jachim                            Motorola Mobility
+ Viswanathan N                           Motorola Mobility
+ Elmer Prado                             National Analysis Center
+ Tomoyuki Suzuki                         Nissan
+ Toshiyuki Kuwayama                      OTSL
+ Thierry Woelffle                        Parrot
+ Jerome Vallaeys                         Parrot
+ Scott Walsh                             Plantronics
+ Jay Jayamani                            Qualcomm
+ Masahiko Seki                           Sony
+ Andrew Estrada                          Sony
+ Wilhelm Hagg                            Sony
+ Hiroshi Matsuya                         Toshiba
+ Hideki Goto                             Toyota
+ Takashi Yasuda                          Toyota
+BLUETOOTH SPECIFICATION                                                                              Page 6 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+Disclaimer and Copyright Notice
+The copyright in this specification is owned by the Promoter Members of Bluetooth® Special Interest Group
+(SIG), Inc. (“Bluetooth SIG”). Use of these specifications and any related intellectual property (collectively, the
+“Specification”), is governed by the Promoters Membership Agreement among the Promoter Members and
+Bluetooth SIG (the “Promoters Agreement”), certain membership agreements between Bluetooth SIG and its
+Adopter and Associate Members (the “Membership Agreements”) and the Bluetooth Specification Early
+Adopters Agreements (1.2 Early Adopters Agreements) among Early Adopter members of the unincorporated
+Bluetooth SIG and the Promoter Members (the “Early Adopters Agreement”). Certain rights and obligations of
+the Promoter Members under the Early Adopters Agreements have been assigned to Bluetooth SIG by the
+Promoter Members.
+Use of the Specification by anyone who is not a member of Bluetooth SIG or a party to an Early Adopters
+Agreement (each such person or party, a “Member”) is prohibited. The legal rights and obligations of each
+Member are governed by their applicable Membership Agreement, Early Adopters Agreement or Promoters
+Agreement. No license, express or implied, by estoppel or otherwise, to any intellectual property rights are
+granted herein.
+Any use of the Specification not in compliance with the terms of the applicable Membership Agreement, Early
+Adopters Agreement or Promoters Agreement is prohibited and any such prohibited use may result in
+termination of the applicable Membership Agreement or Early Adopters Agreement and other liability permitted
+by the applicable agreement or by applicable law to Bluetooth SIG or any of its members for patent, copyright
+and/or trademark infringement.
+THE SPECIFICATION IS PROVIDED “AS IS” WITH NO WARRANTIES WHATSOEVER, INCLUDING ANY
+WARRANTY OF MERCHANTABILITY, NONINFRINGEMENT, FITNESS FOR ANY PARTICULAR PURPOSE,
+SATISFACTORY QUALITY, OR REASONABLE SKILL OR CARE, OR ANY WARRANTY ARISING OUT OF
+ANY COURSE OF DEALING, USAGE, TRADE PRACTICE, PROPOSAL, SPECIFICATION OR SAMPLE.
+Each Member hereby acknowledges that products equipped with the Bluetooth technology ("Bluetooth
+products") may be subject to various regulatory controls under the laws and regulations of various governments
+worldwide. Such laws and regulatory controls may govern, among other things, the combination, operation,
+use, implementation and distribution of Bluetooth products. Examples of such laws and regulatory controls
+include, but are not limited to, airline regulatory controls, telecommunications regulations, technology transfer
+controls and health and safety regulations. Each Member is solely responsible for the compliance by their
+Bluetooth Products with any such laws and regulations and for obtaining any and all required authorizations,
+permits, or licenses for their Bluetooth products related to such regulations within the applicable jurisdictions.
+Each Member acknowledges that nothing in the Specification provides any information or assistance in
+connection with securing such compliance, authorizations or licenses. NOTHING IN THE SPECIFICATION
+CREATES ANY WARRANTIES, EITHER EXPRESS OR IMPLIED, REGARDING SUCH LAWS OR
+REGULATIONS.
+ALL LIABILITY, INCLUDING LIABILITY FOR INFRINGEMENT OF ANY INTELLECTUAL PROPERTY RIGHTS
+OR FOR NONCOMPLIANCE WITH LAWS, RELATING TO USE OF THE SPECIFICATION IS EXPRESSLY
+DISCLAIMED. BY USE OF THE SPECIFICATION, EACH MEMBER EXPRESSLY WAIVES ANY CLAIM
+AGAINST BLUETOOTH SIG AND ITS PROMOTER MEMBERS RELATED TO USE OF THE
+SPECIFICATION.
+Bluetooth SIG reserve the right to adopt any changes or alterations to the Specification as it deems necessary
+or appropriate.
+Copyright © 2013 Bluetooth® SIG, Inc. All copyrights in the Bluetooth Specifications themselves are
+owned by Ericsson AB, (Singapore) Pte. Ltd., Intel Corporation, Microsoft Corporation, Motorola
+Mobility LLC, Nokia Corporation, and Toshiba Corporation. *Other third-party brands and names are
+the property of their respective owners.
+*Other third-party brands and names are the property of their respective owners.
+BLUETOOTH SPECIFICATION                                                                                                                  Page 7 of 88
+Multi Profile Specification (MPS) v1.0
+
+Table of Contents
+1       Introduction .................................................................................................................................... 9
+    1.1     Scope ......................................................................................................................................... 9
+    1.2     Conformance ............................................................................................................................. 9
+    1.3     Profile Dependencies ................................................................................................................ 9
+    1.4     Bluetooth Specification Release Compatibility .......................................................................... 9
+    1.5     Symbols, Conventions, and Definitions ................................................................................... 10
+        1.5.1 Symbols ............................................................................................................................ 10
+        1.5.2 Conventions ...................................................................................................................... 10
+        1.5.3 Definitions ......................................................................................................................... 10
+        1.5.4 Document Terminology ..................................................................................................... 11
+2       Profile Overview ........................................................................................................................... 12
+    2.1     Protocol Stack.......................................................................................................................... 12
+    2.2     Configurations, Roles, and Modes .......................................................................................... 12
+    2.3     Profile Versions ....................................................................................................................... 14
+3       Scenario Dependencies............................................................................................................... 15
+    3.1     Multiple Connected Devices .................................................................................................... 18
+4       Scenario (Use Case) Definitions ................................................................................................. 19
+    4.1     HFP + AVP Scenarios ............................................................................................................. 19
+        4.1.1 Answer Incoming Call during Audio Streaming (MPSD) ................................................... 20
+        4.1.2 Answer Incoming Call during Audio Streaming (MPMD) .................................................. 22
+        4.1.3 Outgoing Call during Audio Streaming (MPSD) ................................................................ 24
+        4.1.4 Outgoing Call during Audio Streaming (MPMD) ............................................................... 26
+        4.1.5 Reject/Ignore Incoming Call during Audio Streaming (MPSD) ......................................... 28
+        4.1.6 Reject/Ignore Incoming Call during Audio Streaming (MPMD) ........................................ 30
+        4.1.7 HFP Call Termination during AVP Connection (MPSD) ................................................... 32
+        4.1.8 HFP Call Termination during AVP Connection (MPMD) ................................................... 34
+        4.1.9 Press Play on Audio Player during active call (MPSD)..................................................... 36
+        4.1.10 Press Play on Audio Player during active call (MPMD) .................................................... 38
+        4.1.11 Start Audio Streaming after AVRCP_Play (MPSD) .......................................................... 40
+        4.1.12 Suspend Audio Streaming after AVRCP_Pause (MPSD) ................................................ 42
+    4.2     DUN Scenarios ........................................................................................................................ 43
+        4.2.1 Data communication under PSDM during active voice call .............................................. 44
+        4.2.2 Outgoing voice call during Data communication under PSDM ......................................... 46
+        4.2.3 Incoming voice call during Data communication under PSDM ......................................... 48
+        4.2.4 Start Audio Streaming during Data communication under PSDM .................................... 50
+        4.2.5 Start Audio streaming during Data communication under PSDM (MPMD) ...................... 53
+        4.2.6 Data communication establishment under PSDM during Audio Streaming ..................... 55
+        4.2.7 Start Packet data communication during Audio streaming (MPMD) ................................ 57
+        4.2.8 Terminate voice call / data call during data communication and voice call ...................... 59
+    4.3     PAN Scenarios ........................................................................................................................ 62
+        4.3.1 Data communication in Personal Area Network during active voice call (MPSD) ............ 62
+        4.3.2 Outgoing voice call during Data communication in a Personal Area Network.................. 64
+        4.3.3 Incoming voice call during Data communication in a Personal Area Network.................. 66
+        4.3.4 Start Audio Streaming during Data communication in PAN.............................................. 68
+        4.3.5 Data communication establishment in Personal Area Network during Audio Streaming
+                (MPSD) ............................................................................................................................. 70
+    4.4     PBAP Related Scenarios ......................................................................................................... 72
+        4.4.1 Phonebook Download and Audio Streaming (MPSD) ...................................................... 72
+        4.4.2 PBAP and HFP Connection behavior (MPSD) ................................................................. 73
+5       MPS Procedures ........................................................................................................................... 74
+    5.1     MPS AVP Suspension Procedure ........................................................................................... 74
+    5.2     Profile (Dis-)Connection Behavior ........................................................................................... 76
+BLUETOOTH SPECIFICATION                                                                                                             Page 8 of 88
+Multi Profile Specification (MPS) v1.0
+
+       5.2.1 Requirements for (dis-)connection behavior ..................................................................... 76
+       5.2.2 Recommendations and requirements on HFP+AVP (dis-)connection behavior ............... 76
+6      Profile and Protocol Dependencies ........................................................................................... 77
+   6.1     MPS SDP Record .................................................................................................................... 77
+   6.2     L2CAP Streaming Optimization ............................................................................................... 81
+   6.3     Sniff Mode Handling ................................................................................................................ 82
+       6.3.1 Sniff Mode during Streaming ............................................................................................ 82
+   6.4     GAVDP Requirements ............................................................................................................. 82
+   6.5     A2DP Requirements ................................................................................................................ 82
+       6.5.1 A2DP-SRC Devices: ......................................................................................................... 82
+       6.5.2 A2DP-SNK Devices .......................................................................................................... 83
+   6.6     DUN Requirements ................................................................................................................. 83
+   6.7     PAN Requirements .................................................................................................................. 83
+       6.7.1 PAN and DUN considerations (informative) ..................................................................... 83
+   6.8     AVRCP Requirements ............................................................................................................. 84
+       6.8.1 AVRCP Features ............................................................................................................... 84
+7      References .................................................................................................................................... 85
+8      List of Figures .............................................................................................................................. 86
+9      List of Tables ................................................................................................................................ 87
+10     Appendix A – Reference of Commands, Roles and Features of Other Profiles Used in MPS88
+BLUETOOTH SPECIFICATION                                                         Page 9 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+1 Introduction
+1.1 Scope
+This specification defines the behavior of devices supporting multiple Bluetooth profiles.
+Any device claiming support for this profile shall fulfill all applicable requirements
+defined in this specification in addition to the requirements defined in each individual
+Bluetooth profile it supports.
+This document specifies device behavior for the Multiple Profiles Single Device (MPSD)
+and Multiple Profiles Multiple Devices (MPMD) configurations.
+The Single Profile Single Device (SPSD) and Single Profile Multiple Devices (SPMD)
+configurations are out of scope of this document.
+Please see section 2.2 Configurations, Roles, and Modes for definitions of these
+configurations.
+This specification always assumes ideal baseband/radio conditions and does not
+address constraints that might be imposed by radio interference.
+
+1.2 Conformance
+This specification does not require each profile that is referenced to be supported. If
+conformance to this Profile is claimed, all capabilities indicated as mandatory in this
+specification for all Scenarios applicable to the device‟s supported profiles shall be
+supported in the specified manner (process-mandatory). This also applies for all
+optional and conditional capabilities for which support is indicated. All mandatory,
+optional and conditional capabilities, for which support is indicated, are subject to
+verification as part of the Bluetooth qualification program.
+
+1.3 Profile Dependencies
+Since the Multi-Profile Specification deals with various profiles in different use cases,
+the profile dependencies vary according to the particular profiles involved in each use
+case. The detail of the profile dependencies are provided in the scenario description
+section.
+Please refer to Table 3.1 for details on these profile and use case dependencies. Also,
+please refer to section 6.1 MPS SDP Record for details on how the SDP records are
+used to convey MPS support information to the connected device(s).
+
+1.4 Bluetooth Specification Release Compatibility
+This specification is compatible with Bluetooth Core Specification version(s) 2.1 or later.
+BLUETOOTH SPECIFICATION                                                               Page 10 of 88
+Multi Profile Specification (MPS) v1.0
+
+1.5 Symbols, Conventions, and Definitions
+This section explains any symbols, nomenclature, etc., that are unique to this
+specification. This should not include entries that could be included by reference to
+other sections of the Bluetooth documentation (e.g., Volume 1, Part B of the Bluetooth
+specification [1]).
+
+1.5.1 Symbols
+In this document, the following symbols are used:
+„M‟ for mandatory to support (used for MPS features that are applicable and shall be
+used in the profile).
+„O‟ for optional to support (used for MPS features that are applicable and that may be
+used in the profile).
+„C‟ for conditional to support (used for applicable MPS features that shall be used in
+case a certain condition applies).
+„N/A‟ for not applicable (MPS does not define any requirements beyond what is defined
+in the individual profile specification).
+
+1.5.2 Conventions
+The following formatting conventions are used to designate key concepts in a concise
+and recognizable fashion.
+Profile-Role                             The hyphen („-„) is used to separate a profile and its
+                                         defined role (e.g. HFP-AG; A2DP-SNK; PBAP-PCE)
+Profile_Command                          The underscore („_„) is used to connect a profile or
+                                         protocol with a command or feature (e.g.
+                                         AVRCP_Pause) and a fixed width font is applied
+
+1.5.3 Definitions
+Table 1.1 below provides definition of acronyms used throughout this document. Please
+also refer to Appendix A – Reference of Commands, Roles and Features of Other
+Profiles Used in MPS for definition of more complex commands and features used.
+            Item             Meaning
+            AVP              Combination of A2DP and AVRCP profiles
+            MPMD             Multiple Profiles Multiple Devices
+            MPS              Multi-Profile Specification (this document)
+            MPSD             Multiple Profiles Single Device
+            SPMD             Single Profile Multiple Devices
+            SPSD             Single Profile Single Device
+            AG               HFP Audio Gateway Role
+            HF               HFP Hands-free unit Role
+BLUETOOTH SPECIFICATION                                                          Page 11 of 88
+Multi Profile Specification (MPS) v1.0
+
+            Item             Meaning
+            SRC              A2DP Source Role
+            SNK              A2DP Sink Role
+            CT               AVRCP Controller Role
+            TG               AVRCP Target Role
+            GW               DUN Gateway Role
+            DT               DUN Data Terminal Role
+            NAP              PAN Network Access Point Role
+            PANU             PAN User Role
+            SRV              Server Role (e.g. PBAP)
+            CLI              Client Role (e.g. PBAP)
+            MSC              Message Sequence Chart
+Table 1.1 Acronyms
+
+1.5.4 Document Terminology
+   The Bluetooth SIG has adopted section 13.1 of the IEEE Standards Style Manual,
+    which dictates use of the words ``shall‟‟, ``should‟‟, ``may‟‟, and ``can‟‟ in
+    specifications, as follows:
+   The word shall is used to indicate mandatory requirements strictly to be followed in
+    order to conform to the standard and from which no deviation is permitted (shall
+    equals is required to).
+   The use of the word must is deprecated and shall not be used when stating
+    mandatory requirements; must is used only to describe unavoidable situations.
+   The use of the word will is deprecated and shall not be used when stating
+    mandatory requirements; will is only used in statements of fact.
+   The word should is used to indicate that among several possibilities one is
+    recommended as particularly suitable, without mentioning or excluding others; or
+    that a certain course of action is preferred but not necessarily required; or that (in the
+    negative form) a certain course of action is deprecated but not prohibited (should
+    equals is recommended that).
+   The word may is used to indicate a course of action permissible within the limits of
+    the standard (may equals is permitted).
+   The word can is used for statements of possibility and capability, whether material,
+    physical, or causal (can equals is able to).
+BLUETOOTH SPECIFICATION                                                            Page 12 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+2 Profile Overview
+The Multi-Profile Specification specifies behavior for devices that support a variety of
+profiles.
+
+2.1 Protocol Stack
+As the Multi-Profile Specification integrates multiple profiles, of itself, it has no protocol
+stack.
+
+2.2 Configurations, Roles, and Modes
+The Multi-Profile Specification does not introduce any new roles or modes. Roles and
+modes from the existing profile specifications are referenced.
+The following configurations are distinguished in order to define the scope of this
+specification. Section 1.1 defines which configurations are within the scope of MPS.
+Single Profile Single Device (SPSD): In this configuration, a single profile is used
+between a single pair of Bluetooth devices. No other profile is used concurrently.
+Single Profile Multiple Devices (SPMD): In this configuration, a single profile is used
+concurrently between several Bluetooth devices. For example, one device runs multiple
+instances of the same profile and each instance is connected to a separate Bluetooth
+device supporting that profile.
+Multiple Profiles Single Device (MPSD): In this configuration, multiple Bluetooth
+profiles are used concurrently between two devices.
+Multiple Profiles Multiple Devices (MPMD): In this configuration, multiple Bluetooth
+profiles are used concurrently among several devices. The number of devices is defined
+case by case.
+BLUETOOTH SPECIFICATION                                Page 13 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+
+Figure 2.1: MPS Configurations
+(Examples shown in Figure 2.1are illustrative only.)
+BLUETOOTH SPECIFICATION                                                     Page 14 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+2.3 Profile Versions
+Table 2.1 identifies which profiles at which versions are referenced by the MPS. Any
+earlier versions of these profiles are not relevant for MPS. Any later versions are
+applicable.
+ Profile                                    Version
+ A2DP                                       1.2
+ AVRCP                                      1.3
+ DUN                                        1.1
+ HFP                                        1.5
+ PAN                                        1.0
+ PBAP                                       1.1
+Table 2.1: Profile Version
+BLUETOOTH SPECIFICATION                                                                           Page 15 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+3 Scenario Dependencies
+The MPS is defined based on various Bluetooth scenarios. This allows for tailoring of
+this specification based on a device‟s supported features and roles within these
+scenarios.
+This section provides a cross-reference between the scenarios and the supported
+Bluetooth profiles and roles.
+MPS allows, but does not specify the operation of additional profiles/roles concurrently
+with the defined scenarios.
+Additional scenarios may be added to future versions of MPS via the Bluetooth SIG
+specification enhancement process.
+
+
+
+
+MPS Section Ref.
+                                                   Mandatory /
+                   Scenario /
+
+                   Feature                Device   Optional      A2DP   AVRCP   DUN   HFP   PAN      PBAP
+3.1                Multiple Connected     N/A      C.4
+                   Devices
+
+4.1                HFP+AVP
+4.1.1              Answer Incoming Call   A        C.1           SRC    TG            AG
+                   during Audio
+                   Streaming (MPSD)       B        C.1           SNK    CT            HF
+4.1.2              Answer Incoming Call   A        N/A                                AG
+                   during Audio           B        C.2           SNK    CT            HF
+                   Streaming (MPMD)
+                                          C        C.1           SRC    TG
+4.1.3              Outgoing Call during   A        C.1           SRC    TG            AG
+                   Audio Streaming        B        C.1           SNK    CT            HF
+                   (MPSD)
+4.1.4              Outgoing Call during   A        N/A                                AG
+                   Audio Streaming        B        C.2           SNK    CT            HF
+                   (MPMD)
+                                          C        C.1           SRC    TG
+4.1.5              Reject/Ignore          A        C.1           SRC    TG            AG
+                   Incoming Call during   B        C.1           SNK    CT            HF
+                   Audio Streaming
+                   (MPSD)
+4.1.6              Reject/Ignore          A        N/A                                AG
+                   Incoming Call during   B        C.2           SNK    CT            HF
+                   Audio Streaming
+                   (MPMD)                 C        C.1           SRC    TG
+4.1.7              HFP Call Termination   A        C.1           SRC    TG            AG
+                   during AVP             B        C.1           SNK    CT            HF
+                   Connection (MPSD)
+4.1.8              HFP Call Termination   A        N/A                                AG
+BLUETOOTH SPECIFICATION                                                                             Page 16 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+
+MPS Section Ref.
+                                                     Mandatory /
+                   Scenario /
+
+                   Feature                  Device   Optional      A2DP   AVRCP   DUN   HFP   PAN      PBAP
+                   during AVP               B        C.2           SNK    CT            HF
+                   Connection (MPMD)        C        C.1           SRC    TG
+4.1.9              Press Play on Audio      A        C.1           SRC    TG            AG
+                   Player during active     B        C.1           SNK    CT            HF
+                   call (MPSD)
+4.1.10             Press Play on Audio      A        N/A                                AG
+                   Player during active     B        C.2           SNK    CT            HF
+                   call (MPMD)
+                                            C        C.1           SRC    TG
+4.1.11             Start Audio Streaming    A        C.1           SRC    TG
+                   after AVRCP_Play         B        C.1           SNK    CT
+                   (MPSD)
+4.1.12             Suspend Audio            A        C.1           SRC    TG
+                   Streaming after          B        C.1           SNK    CT
+                   AVRCP_Pause
+                   (MPSD)
+4.2                DUN Scenarios
+4.2.1              Data communication       A        C.3                          GW    AG
+                   under PSDM during        B        C.3                          DT    HF
+                   active voice call
+4.2.2              Outgoing voice call      A        C.3                          GW    AG
+                   during Data              B        C.3                          DT    HF
+                   communication under
+                   PSDM
+4.2.3              Incoming voice call      A        C.3                          GW    AG
+                   during Data              B        C.3                          DT    HF
+                   communication under
+                   PSDM
+4.2.4              Start Audio Streaming    A        C.1           SRC    TG      GW
+                   during Data              B        C.1           SNK    CT      DT
+                   communication under
+                   PSDM
+4.2.5              Start Audio streaming    A        C.1           SRC    TG
+                   during Data              B        C.2           SNK    CT      DT
+                   communication under
+                   PSDM (MPMD)              C        N/A                          GW
+4.2.6              Data communication       A        C.1           SRC    TG      GW
+                   establishment under      B        C.1           SNK    CT      DT
+                   PSDM during Audio
+                   Streaming
+4.2.7              Start Packet data        A        C.1           SRC    TG
+                   communication during     B        C.2           SNK    CT      DT
+                   Audio streaming
+                   (MPMD)                   C        N/A                          GW
+4.2.8              Terminate voice call /   A        C.1                          GW    AG
+BLUETOOTH SPECIFICATION                                                                     Page 17 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+
+MPS Section Ref.
+                                            Mandatory /
+                   Scenario /
+
+                   Feature         Device   Optional      A2DP   AVRCP   DUN   HFP   PAN       PBAP
+         data call during data B            C.1                          DT    HF
+         communication and
+         voice call
+4.3      PAN Scenarios
+4.3.1    Data communication    A            C.3                                AG    NAP
+         in Personal Area      B            C.3                                HF    PANU
+         Network during active
+         voice call (MPSD)
+4.3.2    Outgoing voice call   A            C.3                                AG    NAP
+         during Data           B            C.3                                HF    PANU
+         communication in a
+         Personal Area
+         Network
+4.3.3    Incoming voice call   A            C.3                                AG    NAP
+         during Data           B            C.3                                HF    PANU
+         communication in a
+         Personal Area
+         Network
+4.3.4    Start Audio Streaming A            C.1           SRC    TG                  NAP
+         during Data           B            C.1           SNK    CT                  PANU
+         communication in
+         PAN
+4.3.5    Data communication    A            C.1           SRC    TG                  NAP
+         establishment in      B            C.1           SNK    CT                  PANU
+         Personal Area
+                                                                                     NAP
+         Network during Audio C             C.1
+         Streaming (MPSD)
+4.4      PBAP Related                                                                         PBAP
+         Scenarios
+4.4.1    Phonebook Download A               C.1           SRC    TG                           PSE
+         and Audio Streaming   B            C.1           SNK    CT                           PCE
+         (MPSD)
+4.4.2    PBAP and HFP          A            C.1                                AG             PSE
+         Connection behavior   B            N/A                                HF             PCE
+         (MPSD)
+Table 3.1: Scenario Dependencies
+O:   Optional if all profile roles for either Device A or B in that row are supported, N/A otherwise
+C.1: Mandatory when all profile roles listed in that row are supported, N/A otherwise. A device shall be
+     capable of supporting this feature, but the feature may be deactivated in order to allow an
+     alternative procedure that is not defined by MPS for that scenario. The feature bitmask in the SDP
+     record shall reflect the current setting of used scenarios.
+C.2: C.1 if Multiple Connected Devices is supported, N/A otherwise. The Device is physically connected
+     to multiple devices in these scenarios.
+C.3: Mandatory if the network allows parallel data and call operation
+BLUETOOTH SPECIFICATION                                                                        Page 18 of 88
+Multi Profile Specification (MPS) v1.0
+
+C.4: Mandatory to support if the Device supports connecting multiple devices concurrently
+N/A: Not Applicable. The Device with the profile roles indicated in that row is part of the scenario, but
+     MPS does not impose any requirements beyond what is defined in the individual profile
+     specification.
+
+3.1 Multiple Connected Devices
+This feature is defined by a device‟s ability to concurrently connect to multiple devices.
+The purpose of defining this feature in MPS is to distinguish between devices with and
+without this ability.
+Throughout this document, Device B is defined to be the central device in MPMD
+scenarios. Support of the MPMD scenarios for Device B is conditional in MPS
+depending on a device supporting the concurrent connection of multiple devices.
+Thus, devices with resource and user interface limitations that are not capable of point-
+to-multipoint connection can support the Device B MPSD set of scenarios.
+         Dev A                                   Dev B                            Dev C
+
+                                                                  AVRCP
+                               HFP
+                                                  A                A2DP
+
+
+
+Figure 3.1: Multiple Connected Devices
+
+The MPMD scenarios for Device A and Device C do not require that the devices are
+actually connected to multiple devices. They are only part of a multi device setup and
+are not aware of being part of a multi device scenario.
+BLUETOOTH SPECIFICATION                                                    Page 19 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4 Scenario (Use Case) Definitions
+This section specifies the behavior of devices compliant with MPS in the different
+scenarios. A scenario is a realization of a use case that combines procedures from
+multiple individual Bluetooth profile specifications.
+
+4.1 HFP + AVP Scenarios
+This section deals with scenarios involving HFP, A2DP, and AVRCP. This is a common
+MPSD configuration; for example, a mobile phone that also has a built-in media player.
+The MPMD configuration occurs when one device is used for the mobile phone (HFP)
+functions and another device is used for the media playback (A2DP/AVRCP).
+
+            Device A                         Device B
+
+
+
+                              A2DP
+                              AVRCP
+                               PBAP
+
+
+
+
+Figure 4.1: HFP + AVP MPSD
+
+
+            Device A                  Device B                  Device C
+
+
+
+                                                        A2DP
+                        HFP
+                                                        AVRCP
+
+
+
+
+Figure 4.2: HFP + AVP MPMD
+BLUETOOTH SPECIFICATION                                                       Page 20 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.1.1 Answer Incoming Call during Audio Streaming (MPSD)
+4.1.1.1   Profile Roles
+
+This scenario shall apply to devices supporting the following combination of profile
+roles:
+ Device A                                          Device B
+ A2DP-SRC                                          A2DP-SNK
+ AVRCP-TG                                          AVRCP-CT
+ HFP-AG                                            HFP-HF
+
+4.1.1.2   Description
+
+The purpose of this scenario is to verify that Device A can suspend the stream when the
+call comes in and is answered. An ongoing HFP Service Level Connection between the
+devices shall exist and the AVDTP shall be in the AVDTP_state Streaming.
+The Device A shall suspend the stream using GAVDP_Suspend when the call comes in
+and shall alert Device B as defined in the HFP procedures. Whether answered at
+Device A, or at Device B using the relevant HFP procedures, Device A shall indicate
+acceptance of the incoming call and establish the HFP audio connection following the
+pertinent HFP procedures. The completion of the suspend procedure may overlap with
+the HFP audio connection establishment procedure.
+Device A should locally pause the audio that is sent over the A2DP stream depending
+on the audio application. If AVRCP 1.3 or above is used in the connection, Device A
+shall update the play status over AVRCP.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                                          Page 21 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.1.3   Sequence Chart
+
+
+                          Device A                                  Device B
+
+                       AG_SRC_TG                                HF_SNK_CT
+
+
+
+                             HFP Service Level Connection established
+
+
+
+                                    AVCTP channel established
+                                   AVDTP_state = STREAMING
+                                                                                HFP callsetup
+                                                                                indication and
+             Incoming call                                                     GAVDP Suspend
+                                                                                 may overlap
+
+                                         HFP callsetup indication
+
+  Music Player pauses using
+    GAVDP_Suspend()
+
+                                            GAVDP_Suspend
+
+
+
+
+                                  Refer to HFP Answer incoming call
+                                    from HF- (No) inband ringing
+
+
+
+
+                                 HFP Audio Connection established
+
+
+
+
+Figure 4.3: Answer Incoming Call during Audio Streaming (MPSD)
+BLUETOOTH SPECIFICATION                                                       Page 22 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.2 Answer Incoming Call during Audio Streaming (MPMD)
+4.1.2.1   Profile Roles
+
+This scenario shall apply to devices supporting the following combination of profile
+roles:
+ Device A                         Device B                Device C
+ HFP-AG                           HFP-HF                  －
+ －                                A2DP-SNK                A2DP-SRC
+ －                                AVRCP-CT                AVRCP-TG
+
+4.1.2.2   Description
+
+The purpose of this scenario is to verify that Device B can suspend the stream by
+sending AVRCP_Pause command to Device C when Device A receives an incoming call
+and Device B can answer the call. An ongoing HFP Service Level Connection between
+Device A and Device B shall exist and the AVDTP between Device B and Device C
+shall be in the AVDTP_state Streaming.
+The Device B shall initiate the MPS_AVP_Suspension procedure when it receives
+indication of an incoming call from Device A per the HFP Incoming Call procedures.
+Device B and Device C shall then follow the MPS_AVP_Suspension procedure. The
+completion of the suspension procedure may overlap with the HFP audio connection
+establishment procedure.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                                                   Page 23 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.2.3   Sequence Chart
+
+
+             Device A                                  Device B                                Device C
+
+                  AG                               HF_SNK_CT                                   SRC_TG
+
+
+
+                  HFP Service Level Connection established
+
+
+                                                               AVCTP channel established
+                                                               AVDTP_state = STREAMING
+
+  Incoming Call
+
+
+                            HFP callsetup indication
+
+
+
+
+                                                             MPS_AVP_Suspension Procedure
+
+
+
+
+                                                                     The completion of the
+                                                                   suspend procedure may
+                       Refer to HFP Answer incoming call             overlap with the HFP
+                         from HF- (No) inband ringing                  audio connection
+                                                                   establishment procedurE
+                                                                   in case of inband ringing
+
+
+
+
+                     HFP Audio Connection Established
+
+
+
+
+Figure 4.4: Answer Incoming Call during Audio Streaming (MPMD)
+BLUETOOTH SPECIFICATION                                                       Page 24 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.3 Outgoing Call during Audio Streaming (MPSD)
+4.1.3.1   Profile Roles
+
+This scenario shall apply to devices supporting the following combination of profile
+roles:
+ Device A                     Device B
+ A2DP-SRC                     A2DP-SNK
+ AVRCP-TG                     AVRCP-CT
+ HFP-AG                       HFP-HF
+
+4.1.3.2   Description
+
+Audio streaming shall be suspended when the user initiates outgoing call on Device A
+or Device B.
+A2DP is in AVDTP_state Streaming between Device A and Device B as a pre-
+condition. The user takes action on Device A or Device B to initiate an outgoing call in
+any way permitted by the HFP specification.
+When the outgoing call setup is successfully initiated, Device A shall suspend audio
+streaming using GAVDP_Suspend. Device A shall then establish the HFP audio
+connection with Device B. The completion of the suspend procedure may overlap with
+the HFP audio connection establishment procedure.
+Device A should locally pause the audio that is sent over the A2DP stream depending
+on the audio application. If AVRCP 1.3 or above is used in the connection, Device A
+shall update the play status over AVRCP.
+The call setup then shall proceed as defined in HFP.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                                 Page 25 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.3.3   Sequence Chart
+
+
+                       Device A                                 Device B
+
+                    AG_SRC_TG                                  HF_SNK_CT
+
+
+
+                           HFP Service Level Connection Established
+
+
+
+                                  AVCTP channel established
+                                 AVDTP_state = STREAMING
+
+                                                                       HFP callsetup
+                                                                       indication and
+                                         Place Outgoing Call          GAVDP Suspend
+                                                                        may overlap
+
+
+                                    HFP callsetup indication
+
+   Music Player pauses
+  and GAVDP_Suspend()
+                                             SUSPEND
+        is initiated
+
+
+                                     HFP Audio Connection
+                                        Establishment
+
+
+
+
+           Answer Call
+                               HFP call and callsetup indications
+
+
+
+
+                                         HFP (ongoing call)
+
+
+
+Figure 4.5: Outgoing Call during Audio Streaming (MPSD)
+BLUETOOTH SPECIFICATION                                                        Page 26 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.1.4 Outgoing Call during Audio Streaming (MPMD)
+4.1.4.1   Profile Roles
+
+This scenario shall apply to devices supporting the following combination of profile
+roles:
+ Device A                         Device B                Device C
+ HFP-AG                           HFP-HF                  －
+ －                                A2DP-SNK                A2DP-SRC
+ －                                AVRCP-CT                AVRCP-TG
+
+4.1.4.2   Description
+
+Audio streaming between Device B and Device C shall be suspended when the user
+initiates an outgoing call on Device A or Device B.
+A2DP is in AVDTP_state Streaming between Device B and Device C as a pre-
+condition. User will take action on Device A or Device B in order to initiate an outgoing
+call. When the action is taken on the Device B, Device B will send an HFP call
+command to Device A.
+Device A shall then start the call establishment procedure, notify Device B that the call
+setup has been successfully initiated and establish the HFP audio connection with
+Device B. The completion of the suspend procedure may overlap with the HFP audio
+connection establishment procedure.
+Devices B and C shall then follow the MPS_AVP_Suspension procedure initiated by
+Device B.
+The call setup then shall proceed as defined in HFP.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                                                Page 27 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.4.3   Sequence Chart
+
+
+             Device A                                Device B                               Device C
+
+                 AG                               HF_SNK_CT                                 SRC_TG
+
+
+
+                 HFP Service Level Connection Established
+
+
+                                                              AVCTP channel established
+                                                             AVDTP_state = STREAMING
+
+
+                            Place Outgoing Call
+
+
+
+                          HFP callsetup indication
+
+
+
+
+                                                           MPS_AVP_Suspension Procedure
+
+
+
+
+                           HFP Audio Connection
+                              Establishment                        The completion of the
+                                                                  suspend procedure may
+                                                                    overlap with the HFP
+                                                                      audio connection
+                                                                  establishment procedure
+   Answer the call
+                      HFP call and callsetup indications
+
+
+
+
+                             HFP (ongoing call)
+
+
+
+
+Figure 4.6: Outgoing Call during Audio Streaming (MPMD)
+BLUETOOTH SPECIFICATION                                                       Page 28 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.5 Reject/Ignore Incoming Call during Audio Streaming (MPSD)
+4.1.5.1   Profile Roles
+
+This scenario shall apply to devices supporting the following combination of profile
+roles:
+ Device A                     Device B
+ A2DP-SRC                     A2DP-SNK
+ AVRCP-TG                     AVRCP-CT
+ HFP-AG                       HFP-HF
+
+4.1.5.2   Description
+
+Rejecting or ignoring an incoming call during audio streaming defines the scenario when
+an incoming call via HFP is rejected or ignored while an audio stream is ongoing via
+A2DP.
+Initially, the HFP service level connection and the AVCTP and AVDTP channels shall be
+established between Device A and Device B. AVDTP shall be in AVDTP_state
+Streaming.
+Upon reception of the incoming call in Device A and its HFP callsetup indication to
+Device B, Device A suspends the audio stream using GAVDP_Suspend. While Device A
+is alerting Device B, the rejecting/ignoring user interaction occurs. Device A and Device
+B shall behave as defined in the HFP procedures Reject an Incoming Call from the HF
+or Rejection/Interruption of an Incoming Call in the AG respectively, depending on which
+device the user interaction occurs. This shall be followed by Device A resuming the
+A2DP audio stream using the GAVDP_Start_Streaming procedure.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                                          Page 29 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.5.3   Sequence Chart
+
+
+
+                          Device A                                  Device B
+
+                       AG_SRC_TG                               HF_SNK_CT
+
+
+                             HFP Service Level Connection established
+
+
+
+                                    AVCTP channel established
+                                   AVDTP_state = STREAMING
+                                                                                HFP callsetup
+                                                                                indication and
+                                                                               GAVDP Suspend
+             Incoming call                                                       may overlap
+
+                                    HFP Callsetup indication from
+                                       Device A to Device B
+  Music Player pauses using
+    GAVDP_Suspend()
+                                           GAVDP_Suspend
+
+
+
+
+                                    Device A is alerting Device B
+
+
+
+
+                                   Refer to HFP Reject an Incoming
+                                    Call from the HF or Rejection/
+                                  Interruption of an Incoming Call in
+                                                the AG
+
+
+
+
+                                         GAVDP_Start_Streaming
+
+
+
+Figure 4.7: Reject/Ignore Incoming Call during Audio Streaming (MPSD)
+BLUETOOTH SPECIFICATION                                                       Page 30 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.6 Reject/Ignore Incoming Call during Audio Streaming (MPMD)
+4.1.6.1   Profile Roles
+
+This scenario shall apply to devices supporting the following combination of profile
+roles:
+ Device A                         Device B                Device C
+ HFP-AG                           HFP-HF                  －
+ －                                A2DP-SNK                A2DP-SRC
+ －                                AVRCP-CT                AVRCP-TG
+
+4.1.6.2   Description
+
+The scenario Reject/Ignore incoming call during audio streaming (MPMD) defines the
+behavior when an incoming call via HFP is rejected/ignored while an audio stream is
+ongoing via A2DP from a third device.
+Initially, the HFP service level connection shall be established between Device A and
+Device B. The AVCTP and AVDTP channels shall be established between Device B
+and Device C. AVDTP shall be in streaming state.
+Upon reception of the incoming call in Device A and its HFP callsetup indication to
+Device B, Device B shall suspend the audio stream with Device C using the
+AVP_Stream_Suspension procedure defined in 5.1. While Device A is alerting Device
+B, the rejecting/ignoring user interaction occurs. Device A and Device B shall behave as
+defined in the HFP procedures Reject an Incoming Call from the HF or
+Rejection/Interruption of an Incoming Call in the AG respectively, depending on which
+device the user interaction occurs. This shall be followed by Device B issuing an
+AVRCP_Play command to Device C. Device C shall react confirming with an
+AVRCP_Play_Response and a GAVDP_Start_Streaming procedure.
+The following MPS requirements shall apply to this scenario:
+ MPS Section Ref.               Feature
+ 6.5                            A2DP Requirements
+ 6.8                            AVRCP Requirements
+ 6.4                            GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                                               Page 31 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.6.3    Sequence Chart
+
+
+                 Device A                                Device B                          Device C
+
+                   AG                                HF_SNK_CT                             SRC_TG
+
+
+
+                  HFP Service Level Connection established
+
+
+                                                                AVCTP channel established
+                                                               AVDTP_state = STREAMING
+
+ Incoming call
+                          HFP Callsetup indication from
+                             Device A to Device B
+
+
+                                                              MPS_AVP_Suspension Procedure
+
+
+
+                                                                          The completion of the
+                                                                         suspend procedure may
+                                                                           overlap with the HFP
+                                                                             audio connection
+                         Device A is alerting Device B                   establishment procedure
+
+
+
+
+                         Refer to HFP Reject an Incoming
+                          Call from the HF or Rejection/
+                        Interruption of an Incoming Call in         AVRCP_Play Command
+                                      the AG
+                                                                AVRCP_Play Response (OK)
+
+
+
+
+                                                                      Start Streaming
+
+
+
+
+Figure 4.8: Reject/Ignore Incoming Call during Audio Streaming (MPMD)
+BLUETOOTH SPECIFICATION                                                       Page 32 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.1.7 HFP Call Termination during AVP Connection (MPSD)
+4.1.7.1   Profile Roles
+
+This scenario shall apply to devices supporting the following combination of profile
+roles:
+ Device A                                Device B
+ A2DP-SRC                                A2DP-SNK
+ AVRCP-TG                                AVRCP-CT
+ HFP-AG                                  HFP-HF
+
+4.1.7.2   Description
+
+The purpose of this scenario is to specify the behavior after a call has been terminated
+when HFP is used together with AVP. For example, a stereo headset (Device B) is
+connected to a device that simultaneously acts as a media player supporting Bluetooth
+stereo audio and a phone supporting Bluetooth hands-free calling (Device A)
+The preconditions of this scenario are as follows. Devices A and B are connected using
+the A2DP, AVRCP and HFP profiles. An incoming or outgoing call is initiated and, if the
+audio stream is in the AVDTP_state STREAMING, the audio stream between Device A
+and Device B is suspended as defined in MPS section 5.1, MPS AVP Suspension
+Procedure.
+Device B may determine if Device A has paused the media using the AVRCP play
+status notification. The active call is then terminated by any means.
+If the audio stream was in the AVDTP_state Streaming before initiation of the HFP call
+the audio stream between Device A and Device B shall then be resumed by Device A
+initiating the GAVDP_Start_Streaming procedure. The HFP audio connection should
+be terminated before the stream is restarted. If the audio stream was not in the
+AVDTP_state Streaming before initiation of the HFP call then an audio stream shall
+not be started by Device A upon call termination.
+Using the AVRCP play status notification feature Device B may then determine if Device
+A has resumed the media.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                          Page 33 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.7.3    Sequence Chart
+
+
+          Device A                            Device B
+
+     AG_SCR_TG                              HF_SNK_CT
+
+
+
+                        HFP ongoing call
+
+
+
+                  AVCTP channel established
+                    AVDTP_state = OPEN
+
+
+
+
+                 AVRCP Play Status information
+                    requested by Device B
+
+
+
+
+                   HFP (terminate ongoing call)
+
+
+                                                           The HFP terminate
+                                                            ongoing call and
+                 GAVDP_Start_Streaming only in
+                                                         GAVDP_Start_streaming
+                 case Streaming had been active              may overlap.
+                          before the call
+
+
+
+
+                 AVRCP Play Status information
+                    requested by Device B
+
+
+
+
+Figure 4.9: HFP Call Termination during AVP Connection (MPSD)
+BLUETOOTH SPECIFICATION                                                       Page 34 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.8 HFP Call Termination during AVP Connection (MPMD)
+4.1.8.1   Profile Roles
+
+This scenario shall apply to devices supporting the following combination of profile
+roles:
+ Device A                                Device B              Device C
+                                         A2DP-SNK              A2DP-SRC
+                                         AVRCP-CT              AVRCP-TG
+ HFP-AG                                  HFP-HF
+
+4.1.8.2   Description
+
+The preconditions of this scenario are as follows. An audio-rendering device such as a
+stereo headset (Device B) is connected to a media player (Device C) supporting
+Bluetooth A2DP and AVRCP and a mobile phone (Device A) supporting Bluetooth HFP.
+Device C is connected to Device B using the A2DP and AVRCP profiles. Device B is
+also connected to Device A using the HFP profile. An incoming or outgoing call is
+initiated and, if the audio stream is in the AVDTP_state Streaming, the audio stream
+between Device C and Device B is suspended as defined in MPS section 5.1, MPS
+AVP Suspension Procedure Device B may determine if Device A has paused the media
+using the AVRCP Play Status information.
+The active call is then terminated by any means. If the audio stream was in the
+AVDTP_state Streaming before initiation of the HFP call the audio stream between
+Device C and Device B shall then be resumed via an AVRCP_Play command from
+Device B to Device C. Device C shall respond with an AVRCP_Play_Response
+message and re-establish streaming by initiating the GAVDP_Start_Streaming
+procedure.
+If the audio stream was not in the AVDTP_state streaming before initiation of the HFP
+call then an audio stream shall not be automatically started by the actions of Device B
+upon call termination unless specifically enabled by user preference or action. Please
+be aware that this does not define how audio sources not within the scope of Bluetooth
+specifications are handled, for example local audio in a car kit. Device B may determine
+if Device C has resumed the media by using the AVRCP Play Status notification.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                                 Page 35 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.8.3    Sequence Chart
+
+
+          Device A                               Device B                           Device C
+
+            AG                                  HF_SNK_CT                           SRC_TG
+
+
+
+                        HFP (ongoing call)
+
+
+                                                            AVCTP channel established
+                                                              AVDTP_state = OPEN
+
+
+
+
+                   HFP (terminate ongoing call)
+
+                                                             AVRCP_Play Command
+
+
+                                                        AVRCP_Play Response (OK)
+
+
+
+                     HFP terminate ongoing
+                     call and Start Streaming                    Start Streaming
+                            may overlap
+
+
+
+                                                       AVRCP Play Status information
+                                                          requested by Device B
+
+
+
+
+Figure 4.10: HFP Call Termination during AVP Connection (MPMD)
+BLUETOOTH SPECIFICATION                                                        Page 36 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.1.9 Press Play on Audio Player during active call (MPSD)
+4.1.9.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                         Device B
+ HFP-AG                                           HFP-HF
+ A2DP-SRC                                         A2DP-SNK
+ AVRCP-TG                                         AVRCP-CT
+
+4.1.9.2   Description
+
+The purpose of this scenario is to verify that Device A shall not start audio streaming
+when Play button is pressed on Device A during an active call. An ongoing HFP Service
+Level Connection and HFP audio connection between the devices shall exist, and the
+AVDTP shall be in the AVDTP_state Idle /Open.
+Device A shall know it has an active call and prevent initiating Start Streaming when
+Play button is pressed on Device A.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+BLUETOOTH SPECIFICATION                                                Page 37 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.9.3   Sequence Chart
+
+
+                      Device A                              Device B
+
+                   AR_SRC_TG                              HF_SNK_CT
+
+
+
+                               HFP Service Level Connection
+
+
+
+                                     HFP (ongoing call)
+
+
+
+                                AVCTP channel established
+                                AVDTP_state = IDLE/OPEN
+
+
+            Press Play
+
+
+
+              AG_SRC_TG shall know
+              it has an active call and
+                prevent initiating Start
+                     Streaming.
+
+
+
+Figure 4.11: Press Play on Audio Player during active call (MPSD)
+BLUETOOTH SPECIFICATION                                                        Page 38 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.1.10 Press Play on Audio Player during active call (MPMD)
+4.1.10.1 Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                         Device B                 Device C
+ HFP-AG                           HFP-HF                   －
+ －                                A2DP-SNK                 A2DP-SRC
+ －                                AVRCP-CT                 AVRCP-TG
+
+4.1.10.2 Description
+
+The purpose of this scenario is to verify that Device B shall pause streaming just after it
+accepts Start Streaming from Device C when Play button is pressed on Device C during
+an active call. An ongoing HFP Service Level Connection and (e)SCO between Device
+A and Device B shall exist, and the AVDTP between Device B and Device C shall be in
+the AVDTP_state Idle/Open.
+Device B shall know it has an active call with Device A and Device B shall first accept
+Start Streaming from Device C and then follow section 5.1, MPS AVP Suspension
+Procedure.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                                                   Page 39 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.10.3 Sequence Chart
+
+
+       Device A                            Device B                          Device C
+
+          AG                              HF_SNK_CT                          SRC_TG
+
+
+               HFP Service Level Connection
+
+
+
+                     HFP (ongoing call)
+
+
+
+                                                      AVCTP channel established
+                                                      AVDTP_state = IDLE/OPEN
+
+
+                                                                                    Press Play
+
+
+                                                           AVDTP Open
+
+
+
+
+                                                          Start Streaming
+
+
+
+
+                                                MPS_AVP_Suspension Procedure
+
+
+
+
+Figure 4.12: Press Play on Audio Player during active call (MPMD)
+BLUETOOTH SPECIFICATION                                                        Page 40 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.1.11 Start Audio Streaming after AVRCP_Play (MPSD)
+4.1.11.1 Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                         Device B
+ A2DP-SRC                                         A2DP-SNK
+ AVRCP-TG                                         AVRCP-CT
+
+4.1.11.2 Description
+
+The purpose of the following scenarios is to describe how Device A and Device B shall
+start audio streaming after Device B sends an AVRCP_Play command. Ongoing
+AVDTP and AVCTP sessions between the devices shall exist and the AVDTP shall be
+in the AVDTP_state IDLE or OPEN.
+If Device A can start audio stream after receiving AVRCP_Play command, Device A
+shall send Start Streaming.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+BLUETOOTH SPECIFICATION                                      Page 41 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.1.11.3 Sequence Chart
+
+
+        Device A                             Device B
+
+        SRC_TG                                 SNK_CT
+
+
+                   AVCTP channel established
+                   AVDTP_state = IDLE/OPEN
+
+                           AVRCP_Play
+
+
+                               OK
+
+
+
+               GAVDP_Connection Establishment
+
+
+
+
+                     GAVDP_Start Streaming
+
+
+
+Figure 4.13: Start Audio Streaming after AVRCP_Play (MPSD)
+BLUETOOTH SPECIFICATION                                                        Page 42 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.1.12 Suspend Audio Streaming after AVRCP_Pause (MPSD)
+4.1.12.1 Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                         Device B
+ A2DP-SRC                                         A2DP-SNK
+ AVRCP-TG                                         AVRCP-CT
+
+4.1.12.2 Description
+
+The purpose of the following scenario is to describe how Device A and Device B shall
+suspend audio streaming after Device B sends an AVRCP_Pause command. Ongoing
+AVDTP and AVCTP sessions between the devices shall exist and the AVDTP shall be
+in the AVDTP_state Streaming.
+Device A shall suspend the audio stream using section 5.1, MPS AVP Suspension
+Procedure.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.4                           GAVDP Requirements
+
+4.1.12.3 Sequence Chart
+
+
+        Device A                            Device B
+
+        SRC_TG                              SNK_CT
+
+
+                   AVCTP channel established
+                  AVDTP_state = STREAMING
+
+
+
+
+                MPS_AVP_Suspension Procedure
+
+
+
+
+Figure 4.14: Suspend Audio Streaming after AVRCP_Pause (MPSD)
+BLUETOOTH SPECIFICATION                                                       Page 43 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2 DUN Scenarios
+This section defines Scenarios related to the Dial Up Networking Profile (DUN). It is
+typically used together with HFP, A2DP and AVRCP, e.g. in an automotive
+environment.
+            Device A                     Device B
+
+                          DUN
+                          HFP
+                         A2DP
+                         AVRCP
+
+
+
+
+Figure 4.15: DUN related MPSD
+
+
+            Device A                     Device B
+
+
+
+
+                          DUN                       A2DP
+                                                    AVRCP
+
+
+
+
+Figure 4.16: DUN related MPMD
+BLUETOOTH SPECIFICATION                                                        Page 44 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.1 Data communication under PSDM during active voice call
+4.2.1.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                        Device B
+ HFP-AG                                          HFP-HF
+ DUN-GW                                          DUN-DT
+
+4.2.1.2   Description
+
+The purpose of this scenario is to verify that Device B can start data communication
+with the remote party under Packet Switched Data Mode (PSDM) during an ongoing
+voice call. Before starting data communication, Device A and B have an active HFP
+service level connection and an active call. The DUN profile may or may not be
+connected.
+If there is no DUN connection, DUN profile connection shall be established from Device
+B when Device B tries to communicate with the remote party.
+During a data communication between Device B and the remote party, an ongoing voice
+call should be continued via HFP. In case cellular network cannot support simultaneous
+voice and data call, the data call might be disconnected by the network, but the DUN
+signaling channel connection should be maintained.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.6                           DUN Requirements
+BLUETOOTH SPECIFICATION                                                         Page 45 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.1.3   Sequence Chart
+
+
+                  Device A                              Device B
+
+                  AG_GW                                  HF_DT
+
+
+                          SCO/eSCO connection established
+                              Ongoing HFP voice call
+
+
+                            DUN connection established
+
+                                                            Outgoing call for
+                                                             DUN (PSDM)
+
+                                If no DUN connection
+
+                              DUN connection Request
+
+                                       Accept
+
+
+                                       End if
+
+
+                               DUN: ATDxxxxxxxxxx
+
+                                        OK
+           Data Start
+
+
+                                If the response is OK
+
+          Resp, (OK)
+
+                                      Connect
+
+
+
+                        DUN Data Communication under PSDM
+
+
+                                        else
+
+          Resp, (NG)
+
+                                    NO CARRIER
+
+
+                                       End if
+
+
+                               Ongoing HFP voice call
+
+
+
+Figure 4.17: Data communication under PSDM during active voice call
+BLUETOOTH SPECIFICATION                                                        Page 46 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.2 Outgoing voice call during Data communication under PSDM
+4.2.2.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                        Device B
+ HFP-AG                                          HFP-HF
+ DUN-GW                                          DUN-DT
+
+4.2.2.2   Description
+
+Packet Switched Data Communication via DUN profile shall be continued when the user
+initiates an outgoing call on Device A or Device B.
+Packet Switched Data Communication via DUN profile is active between Device A and
+Device B as pre-condition. The user takes action on Device A or Device B in order to
+initiate an outgoing voice call
+Upon call connection with the remote party Device A shall notify Device B of successful
+voice call establishment.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.6                           DUN Requirements
+
+In case the cellular network cannot support simultaneous voice and data call, the data
+call may be disconnected by the network, but DUN connection should be maintained.
+BLUETOOTH SPECIFICATION                                                         Page 47 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.2.3   Sequence Chart
+
+
+               Device A                                Device B
+
+               AG_GW                                   HF_DT
+
+
+                    HFP Service Level Connection Available
+
+
+
+                         DUN Connection established
+                       DUN data communication is active
+
+                                                           Initiates HFP call
+                             Request HFP call setup
+  Outgoing HFP call
+
+   Remote party
+   answers the HFP call
+                            Notification of HFP call
+                                 establishment
+
+
+
+                      HFP Audio Connection Established
+
+
+
+                       DUN connection stays unaffected
+
+
+
+
+Figure 4.18: Outgoing voice call during Data communication under PSDM
+BLUETOOTH SPECIFICATION                                                        Page 48 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.2.3 Incoming voice call during Data communication under PSDM
+4.2.3.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                        Device B
+ HFP-AG                                          HFP-HF
+ DUN-GW                                          DUN-DT
+
+4.2.3.2   Description
+
+The purpose of this scenario is to verify that Device A can continue the data
+communication via Packet Switched Data Mode when the call comes in and Device B
+can answer the call. An ongoing HFP Service Level Connection between the devices
+shall exist; a DUN data call without audio feedback is active.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.6                           DUN Requirements
+
+The establishment of the voice call shall follow the specification in HFP.
+In case the cellular network cannot support simultaneous voice and data call, the data
+call may be disconnected by the network, but DUN connection should be maintained.
+BLUETOOTH SPECIFICATION                                                           Page 49 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.3.3     Sequence Chart
+
+
+                 Device A                               Device B
+
+                  AG_GW                                  HF_DT
+
+
+
+                      HFP Service Level Connection Available
+
+
+                            DUN Connection established
+                          DUN data communication is active
+
+ Incoming HFP call
+                          Notification of incoming HFP call
+          AG is ringing
+                                                              HF alerts user
+                                                               Action from user
+                                                               to answer
+                              Answering the HFP call
+
+      Ringing stops
+
+                          HFP Audio Connection Established
+
+
+
+                          DUN connection stays unaffected
+
+
+
+
+Figure 4.19: Incoming voice call during Data communication under PSDM
+BLUETOOTH SPECIFICATION                                                        Page 50 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.4 Start Audio Streaming during Data communication under PSDM
+4.2.4.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                         Device B
+ A2DP-SRC                                         A2DP-SNK
+ AVRCP-TG                                         AVRCP-CT
+ DUN-GW                                           DUN-DT
+
+4.2.4.2   Description
+
+Packet Switched Data Communication via DUN profile shall be continued when the user
+initiates audio streaming from Device A to Device B.
+Packet Switched Data Communication via DUN profile is active, AVDTP and AVCTP
+channels are established and AVDTP is not in AVDTP_state STREAMING between
+Device A and Device B as a pre-condition. The user takes action on Device A or Device
+B in order to initiate audio streaming. When the action is taken on the Device B, Device
+B will send an AVRCP_Play to Device A.
+Device A shall then start the GAVDP start streaming procedure. For detail conditions
+and behaviors see section 4.1.11 Start Audio Streaming after AVRCP_Play (MPSD).
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.6                           DUN Requirements
+BLUETOOTH SPECIFICATION                                                   Page 51 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.4.3    Sequence Chart
+
+
+          Device A                             Device B
+
+     SRC_TG_GW                            SNK_CT_DT
+
+
+
+             DUN data communication under PSDM
+
+                 AVCTP channel established
+             AVDTP signaling channel established
+               AVDTP_state = not STREAMNG
+
+
+
+                                                    Invoke Play
+
+
+
+
+                          AVRCP_Play
+
+
+
+
+                     GAVDP_Start_Streaming()
+
+
+
+
+                  AVDTP_state = STREAMING
+
+
+
+
+Figure 4.20: Start Audio Streaming during Data communication under PSDM
+BLUETOOTH SPECIFICATION                                                   Page 52 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+        Device A                              Device B
+
+       SRC_GW                                  SNK_DT
+
+
+                   AVCTP channel established
+                   AVDTP_state = IDLE/OPEN
+
+
+
+             DUN data communication under PSDM
+
+
+              Audio Streaming initiated by Device A
+
+
+
+               GAVDP_Connection_Establishment()
+
+
+
+
+                    GAVDP_Start_Streaming()
+
+
+
+
+                   AVDTP_state = STREAMING
+
+
+
+
+Figure 4.21: Start Audio Streaming during Data communication under PSDM
+BLUETOOTH SPECIFICATION                                                        Page 53 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.5 Start Audio streaming during Data communication under PSDM (MPMD)
+4.2.5.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                Device B                Device C
+ A2DP-SRC                                A2DP-SNK                -
+ AVRCP-TG                                AVRCP-CT                -
+ -                                       DUN-DT                  DUN-GW
+
+4.2.5.2   Description
+
+Audio streaming should be initiated between Device A and Device B while Packet data
+communication is active between Device B and Device C.
+Packet data communication is active between Device B and Device C as a pre-
+condition. The user takes action on Device A or Device B in order to initiate audio
+streaming.
+When the action is taken on the Device B, Device B will send an AVRCP_Play to
+Device A.
+Device A shall then start the GAVDP connection establishment procedure and GAVDP
+start streaming procedure. For detail conditions and behaviors see section 4.1.11 Start
+Audio Streaming after AVRCP_Play (MPSD)
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.6                           DUN Requirements
+BLUETOOTH SPECIFICATION                                                                    Page 54 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.5.3     Sequence Chart
+
+
+          Device A                               Device B                       Device C
+
+          SRC_TG                                SNK_CT_DT                             GW
+
+
+
+                 AVCTP channel established
+                 AVDTP_state = IDLE/OPEN
+
+
+
+                                                      Data communication under PSDM
+
+
+                     Initiate Audio Streaming
+
+
+
+              AVRCP_Play if initiated on Device B
+
+
+
+                     If AVDTP state is IDLE
+
+
+
+
+               GAVDP_Connection_Establishment()
+
+
+
+                            End if
+
+
+
+
+                     GAVDP_Start_Streaming()
+
+
+
+
+Figure 4.22: Start Audio streaming during Data communication under PSDM (MPMD)
+BLUETOOTH SPECIFICATION                                                        Page 55 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.6 Data communication establishment under PSDM during Audio Streaming
+4.2.6.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                     Device B
+ A2DP-SRC                     A2DP-SNK
+ AVRCP-TG                     AVRCP-CT
+ DUN-GW                       DUN-DT
+
+4.2.6.2   Description
+
+The purpose of this scenario is to ensure that audio streaming from Device A to Device
+B is continued when the user initiates Packet Switched Data Communication via the
+DUN profile.
+A2DP audio is streaming between Device A and Device B as a pre-condition. User will
+take action on Device B in order to initiate Packet Switched Data Communication. When
+the action is taken on the Device B, Device B will make a connection of DUN profile if
+there is no connection of DUN profile.
+Then Device B will start Packet Switched Data Communication.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.6                           DUN Requirements
+BLUETOOTH SPECIFICATION                                                           Page 56 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.6.3   Sequence Chart
+
+
+                Device A                              Device B
+
+            SRC_TG_GW                           SNK_CT_DT
+
+
+                          AVCTP channel established
+                         AVDTP_state = STREAMING
+
+                                                           User Action
+
+
+                         DUN_Connection_Established
+
+
+                              DUN: ATDxxxxxxxxxx
+
+                                         OK
+      Data Start
+
+   Resp, (OK)
+
+
+                       DUN Data connection established
+                       Data Communication under PSDM
+
+
+
+Figure 4.23: Data communication establishment under PSDM during Audio Streaming
+BLUETOOTH SPECIFICATION                                                        Page 57 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.7 Start Packet data communication during Audio streaming (MPMD)
+4.2.7.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                Device B                Device C
+ A2DP-SRC                                A2DP-SNK                -
+ AVRCP-TG                                AVRCP-CT                -
+ -                                       DUN-DT                  DUN-GW
+
+4.2.7.2   Description
+
+Packet data communication should be initiated correctly between Device B and Device
+C while audio streaming is active between Device A and Device B.
+Audio streaming is active between Device A and Device B as pre-condition. The user
+takes action on Device B in order to initiate packet data communication.
+Packet data communication is initiated between Device B and Device C.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.6                           DUN Requirements
+BLUETOOTH SPECIFICATION                                                                  Page 58 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.2.7.3    Sequence Chart
+
+
+          Device A                            Device B                          Device C
+
+          SRC_TG                         SNK_CT_DT                                 GW
+
+
+
+                  AVCTP channel established
+                 AVDTP_state = STREAMING
+
+
+
+
+                                                    DUN_Connection_Establishment
+
+
+
+
+                                                 Packet data communication established
+
+
+
+
+Figure 4.24: Start Packet data communication during Audio streaming (MPMD)
+BLUETOOTH SPECIFICATION                                                        Page 59 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+4.2.8 Terminate voice call / data call during data communication and voice call
+4.2.8.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                        Device B
+ HFP-AG                                          HFP-HF
+ DUN-GW                                          DUN-DT
+
+4.2.8.2   Description
+
+The purpose of this scenario is to verify that a voice call can be terminated without
+terminating data communication, and data communication can be terminated without
+terminating a voice call.
+The initial condition for the Scenario is an HFP SLC, an active HFP call and a DUN
+connection being established.
+When Device A receives a request to terminate an HFP voice call from Device B or the
+remote party terminates the voice call during data communication and voice call, the
+HFP voice call shall be terminated without terminating the data communication. In
+addition, when Device A receives a request to terminate data communication from
+Device B, data communication shall be terminated without terminating the voice call.
+The DUN connection may or may not be disconnected by Device B.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.6                           DUN Requirements
+BLUETOOTH SPECIFICATION                                                                  Page 60 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.2.8.3    Sequence Chart
+
+
+          Device A                            Device B
+
+          AG_GW                                HF_DT
+
+
+
+                        HFP call active
+
+
+
+                  DUN Connection estalished
+
+
+
+                  SCO/eSCO link established
+
+
+                                                     Terminate voice call
+
+
+                      HFP Call Termination
+
+
+
+
+                 SCO/eSCO link disconnected
+
+
+
+            HFP Service Level Connection Available
+
+
+
+             Data communication stays unaffected
+
+
+
+
+Figure 4.25: Terminate voice call / data call during data communication and voice call
+BLUETOOTH SPECIFICATION                                                                  Page 61 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+        Device A                                 Device B
+
+        AG_GW                                    HF_DT
+
+
+
+                         HFP call active
+
+
+
+                  DUN Connection estalished
+
+
+
+               HFP audio connection established
+
+                                                        Terminate data
+                                                        communication
+                    DUN Data call termination
+
+
+
+
+                Data communication terminated
+
+
+
+                        DUN Disconnection
+
+
+
+                 DUN connection disconnected
+
+
+                   Voice call stays unaffected
+
+
+
+Figure 4.26: Terminate voice call / data call during data communication and voice call
+BLUETOOTH SPECIFICATION                                                        Page 62 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3 PAN Scenarios
+This section defines Scenarios related to the Personal Area Networking Profile (PAN). It
+is typically used together with HFP, A2DP and AVRCP, e.g. in an automotive
+environment.
+            Device A                     Device B
+
+                           PAN
+                           HFP
+                          A2DP
+                          AVRCP
+
+
+
+
+Figure 4.27: PAN related MPSD
+
+4.3.1 Data communication in Personal Area Network during active voice call
+      (MPSD)
+4.3.1.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                            Device B
+ HFP-AG                                              HFP-HF
+ PAN-NAP                                             PAN-PANU
+
+4.3.1.2   Description
+
+The purpose of this scenario is to verify that Device B can start data communication
+over a network using the PAN Network Access Point service during an ongoing voice
+call.
+The PAN connection may be established prior or during the voice call. It is
+recommended for Device A to operate PAN in single user mode.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.                  Feature
+6.7                               PAN Requirements
+
+During data communication by Device B over a network, an ongoing voice call shall be
+continued via HFP. In case the cellular network cannot support simultaneous voice and
+data, the data may be disconnected by the network, but the PAN connection should be
+maintained.
+BLUETOOTH SPECIFICATION                                                                    Page 63 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.1.3    Sequence Chart
+
+
+          Device A                            Device B
+
+          AG_NAP                              HF_PANU
+
+
+              SCO/eSCO connection established
+                    Ongoing voice call
+
+
+                 PAN connection established
+
+
+
+             PAN data communication over network
+
+
+
+
+Figure 4.28: Data communication in Personal Area Network during active voice call (MPSD)
+BLUETOOTH SPECIFICATION                                                        Page 64 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.2 Outgoing voice call during Data communication in a Personal Area Network
+4.3.2.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                      Device B
+ HFP-AG                                        HFP-HF
+ PAN-NAP                                       PAN-PANU
+
+4.3.2.2   Description
+
+The purpose of this scenario is to verify that Device A can continue an ongoing data
+communication via a PAN Network Access Point when an outgoing call is established.
+An ongoing HFP Service Level Connection between the devices shall exist but the data
+communication over PAN profile shall be continued. The outgoing call shall be
+established as defined in [HFP].
+The following MPS requirements shall apply to this scenario:
+ MPS Section Ref.               Feature
+ 6.7                            PAN Requirements
+
+In case cellular network cannot support simultaneous voice and data, the data may be
+disconnected by the network, but PAN connection should be maintained.
+BLUETOOTH SPECIFICATION                                                                 Page 65 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.2.3   Sequence Chart
+
+
+               Device A                                 Device B
+
+               AG_NAP                                   HF_PANU
+
+
+
+                     HFP Service Level Connection Available
+
+
+
+
+                          PAN Connection established
+
+
+                                                              Initiates HFP call
+                             Request HFP call setup
+ Outgoing HFP call
+
+   Remote party
+   answers the HFP call
+                             Notification of HFP call
+                                  establishment
+
+
+
+                       HFP Audio Connection Established
+
+
+
+
+                        PAN connection stays unaffected
+
+
+
+
+Figure 4.29: Outgoing voice call during Data communication in a Personal Area Network
+BLUETOOTH SPECIFICATION                                                        Page 66 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.3 Incoming voice call during Data communication in a Personal Area Network
+4.3.3.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                                      Device B
+ HFP-AG                                        HFP-HF
+ PAN-NAP                                       PAN-PANU
+
+4.3.3.2   Description
+
+The purpose of this scenario is to verify that Device A can continue an ongoing data
+communication via a PAN Network Access Point when a call comes in and Device B
+can answer the call.
+An ongoing HFP Service Level Connection between the devices shall exist and the data
+communication over PAN profile shall be continued during the HFP call. When the call
+is received on Device A, it shall behave according to [HFP].
+The following MPS requirements shall apply to this scenario:
+ MPS Section Ref.               Feature
+ 6.7                            PAN Requirements
+
+In case the cellular network cannot support simultaneous voice and data, the data may
+be disconnected by the network, but PAN connection should be maintained.
+BLUETOOTH SPECIFICATION                                                                 Page 67 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.3.3   Sequence Chart
+
+
+               Device A                                Device B
+
+               AG_NAP                                 HF_PANU
+
+
+
+                      HFP Service Level Connection Available
+
+
+
+                  PAN_NAP_Service_Connection established
+
+
+ Incoming HFP Call
+      AG is ringing      Notification of incoming HFP call
+                                                               HF alerts user
+                                                               Action from user
+                                                               to answer
+                             Answering the HFP call
+
+      Ringing stops
+
+                        HFP Audio Connection Established
+
+
+
+                         PAN connection stays unaffected
+
+
+
+
+Figure 4.30: Incoming voice call during Data communication in a Personal Area Network
+BLUETOOTH SPECIFICATION                                                        Page 68 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.4 Start Audio Streaming during Data communication in PAN
+4.3.4.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                     Device B
+ A2DP-SRC                     A2DP-SNK
+ AVRCP-TG                     AVRCP-CT
+ PAN-NAP                      PAN-PANU
+
+4.3.4.2   Description
+
+Data communication via PAN profile shall be continued when the user initiates audio
+streaming from Device A to Device B.
+Data communication via PAN profile is active between Device A and Device B as a pre-
+condition. The user takes action on Device A or Device B in order to initiate audio
+streaming. When the action is taken on the Device B, Device B shall send an
+AVRCP_Play to Device A.
+Device A shall then start the GAVDP connection establishment procedure and GAVDP
+start streaming procedure.
+The following MPS requirements shall apply to this scenario:
+ MPS Section Ref.               Feature
+ 6.5                            A2DP Requirements
+ 6.8                            AVRCP Requirements
+ 6.7                            PAN Requirements
+BLUETOOTH SPECIFICATION                                               Page 69 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.4.3    Sequence Chart
+
+
+          Device A                               Device B
+
+    SRC_TG_NAP                             SNK_CT_PANU
+
+
+
+                   AVCTP channel established
+                   AVDTP_state = IDLE/OPEN
+
+
+
+            PAN_NAP_Service_Connection established
+
+
+                     Audio Streaming initiated
+                         by either Device
+
+
+
+              GAVDTP_Connection_Establishment()
+
+
+
+
+                     GAVDP_Start_Streaming()
+
+
+
+
+                  AVDTP_state = STREAMING
+
+
+
+
+Figure 4.31: Start Audio Streaming during Data communication in PAN
+BLUETOOTH SPECIFICATION                                                        Page 70 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.5 Data communication establishment in Personal Area Network during Audio
+      Streaming (MPSD)
+4.3.5.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                     Device B
+ A2DP-SRC                     A2DP-SNK
+ AVRCP-TG                     AVRCP-CT
+ PAN-NAP                      PAN-PANU
+
+4.3.5.2   Description
+
+Audio streaming from Device A to Device B shall be continued when the user initiates a
+connection between a PAN-PANU and the PAN-NAP.
+A2DP audio is streaming between Device A and Device B as a pre-condition. The user
+takes action on Device B in order to initiate the PAN connection. When the action is
+taken on the Device B, Device B shall establish a PAN profile connection if there is no
+connection of PAN profile.
+Then Device B shall start the data communication.
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+6.5                           A2DP Requirements
+6.8                           AVRCP Requirements
+6.7                           PAN Requirements
+BLUETOOTH SPECIFICATION                                                               Page 71 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.3.5.3    Sequence Chart
+
+
+          Device A                              Device B
+
+    SRC_TG_NAP                           SNK_CT_PANU
+
+
+                      AVCTP channel established
+                     AVDTP_state = STREAMING
+
+
+
+                                                     User Action
+
+                              PAN
+                     Connection Establishment
+
+
+
+                   PAN Connection established
+                  Data communication under PAN
+                   AVDTP_state = STREAMING
+
+
+Figure 4.32: Data communication establishment in Personal Area Network during Audio Streaming
+(MPSD)
+BLUETOOTH SPECIFICATION                                                        Page 72 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.4 PBAP Related Scenarios
+The Phonebook access profile is typically used between car kits and mobile phones to
+access the phonebook database of the phone from the vehicle. It is for example used
+concurrently with the Hands free Profile, A2DP, and AVRCP.
+            Device A                      Device B
+
+
+
+                            A2DP
+                            AVRCP
+                             PBAP
+
+
+
+
+Figure 4.33: PBAP related MPSD
+
+4.4.1 Phonebook Download and Audio Streaming (MPSD)
+4.4.1.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                           Device B
+ PBAP-PSE                           PBAP-PCE
+ A2DP-SRC                           A2DP-SNK
+ AVRCP-TG                           AVRCP-CT
+
+4.4.1.2   Description
+
+This scenario specifies that during the download of a phonebook of maximum size via
+PBAP, a proper audio quality of the A2DP stream is maintained as described in 6.5. The
+following features from the individual profiles are referenced:
+PBAP-PSE                  PBAP-PCE                   Feature
+yes                       Yes                        Phonebook Download
+
+
+
+A2DP-SRC                  A2DP-SNK                   Feature
+yes                       n/a                        Send Audio Stream
+n/a                       yes                        Receive Audio Stream
+
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.                    Feature
+6.5                                 A2DP Requirements
+6.8                                 AVRCP Requirements
+BLUETOOTH SPECIFICATION                                                        Page 73 of 88
+Multi Profile Specification (MPS) v1.0
+
+4.4.2 PBAP and HFP Connection behavior (MPSD)
+4.4.2.1   Profile Roles
+
+This function shall apply to devices supporting the following combination of profile roles:
+ Device A                     Device B
+ PBAP-PSE                     PBAP-PCE
+ HFP-AG                       HFP-HF
+
+4.4.2.2   Description
+
+The purpose of this scenario is to specify that a PBAP-PSE allows a PBAP connection if
+no HFP Service Level Connection is present:
+The following MPS requirements shall apply to this scenario:
+MPS Section Ref.              Feature
+5.2.1                         Requirements for (dis-)connection behavior
+BLUETOOTH SPECIFICATION                                                                      Page 74 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+5 MPS Procedures
+This chapter defines procedures that are commonly used by one or more MPS
+Scenarios.
+
+
+ MPS Section
+
+
+ Ref.          Feature                      Status   A2DP   AVRCP   HFP   PBAP   PAN   DUN
+
+      5.1      MPS AVP Suspension          C.1             
+               Procedure
+      5.2      Profile (Dis-)Connection    C.2                                    
+
+C.1 – Mandatory if A2DP and AVRCP are supported, N/A otherwise
+C.2 – Mandatory if any two profiles marked in that row are supported, N/A otherwise
+
+5.1 MPS AVP Suspension Procedure
+This procedure defines how to suspend an A2DP stream between two devices
+supporting A2DP and AVRCP.
+The initiating device is an A2DP-SNK and AVRCP-CT (SNK_CT) and the other device
+is an A2DP-SRC and AVRCP-TG (SRC_TG). Throughout this document, the
+convention in the figure below is used to refer to this procedure in the sequence
+diagrams. The following steps are performed between the SNK_CT and SRC_TG:
+SNK_CT shall send an AVRCP_Pause
+SRC_TG shall confirm the AVRCP_Pause
+SRC_TG shall suspend the stream using the GAVDP_Suspend. The GAVDP_Suspend
+may occur prior to the confirmation of AVRCP_Pause.
+SRC_TG should locally pause the audio that is sent over the A2DP stream depending
+on the audio application and shall update the play status over AVRCP.
+BLUETOOTH SPECIFICATION                                   Page 75 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+        SNK_CT                              SRC_TG
+
+
+
+
+                MPS_AVP_Suspension Procedure
+
+
+
+
+Figure 5.1: Convention for MPS AVP Suspension Procedure
+
+        Device A                            Device B
+
+        SNK_CT                              SRC_TG
+
+
+                          AVRCP_Pause
+
+
+                                 OK
+
+
+
+
+                        GAVDP_Suspend
+
+
+
+
+                 AVRCP Play Status information
+
+
+
+Figure 5.2: MPS AVP Suspension Procedure
+BLUETOOTH SPECIFICATION                                                        Page 76 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+5.2 Profile (Dis-)Connection Behavior
+This section contains recommendations related to the (dis-)connection behavior of
+specific profile combinations that may improve usability. However, devices following
+these recommendations shall still allow any other (dis-)connection order.
+
+5.2.1 Requirements for (dis-)connection behavior
+There shall be no limitations in the order of establishment of profile connections other
+than imposed by individual profile specifications.
+
+5.2.2 Recommendations and requirements on HFP+AVP (dis-)connection
+      behavior
+The following recommendations and requirements apply to the combination of HFP,
+A2DP and AVRCP.
+The HFP service level connection, A2DP signaling and AVRCP signaling connections
+should be established depending on the actions taken when the user powers on the
+device, performs user action to establish a connection, or due to an internal event.
+The order of connection establishment should be HFP service level connection first,
+A2DP Signaling Channel connection next and AVRCP control channel last. In addition,
+the order of disconnection should be AVRCP control channel first, A2DP Signaling
+Channel connection next, HFP service level connection last. An existing HFP service
+level connection shall not be disconnected in case the A2DP or AVRCP connection fails
+If both A2DP and AVRCP profiles are being connected, then the order of connection
+establishment should be first the A2DP signaling connection and then the AVRCP
+control channel. In addition, the order of disconnection should be AVRCP control
+channel first, A2DP Signaling Channel connection last. The AVRCP TG shall not itself
+automatically disconnect the A2DP connection when AVRCP is disconnected from the
+AVRCP CT.
+BLUETOOTH SPECIFICATION                                                                            Page 77 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+6 Profile and Protocol Dependencies
+This chapter defines the dependencies on the referred profiles and protocols. Features
+that are defined optional in the context of a single profile might be defined to be
+mandatory or conditional in the context of MPS.
+       MPS Section                        Feature                                Status
+ 6.1                      MPS SDP Record                                   M
+
+ 6.3.1                    Sniff Mode during Streaming                      C.1
+
+ 6.4                      GAVDP Requirements                               C.2
+
+Table 6.1: Profile Dependencies
+C.1    Conditional: Mandatory to support if A2DP is supported.
+C.2    Conditional: Mandatory to support if A2DP and HFP are supported.
+
+6.1 MPS SDP Record
+An MPS device shall indicate all supported MPS functionality in the relevant bitmasks in
+the MPS SDP entry as defined below. If the bit is set in the bitmask, then the feature
+shall be supported as defined in the referenced section.
+Any device supporting MPS shall at least be an SDP Server.
+ Item                      Definition     Type     Value                                              Default
+
+ Service Class ID List
+
+       Service Class #0                   UUID     Unique identifiers for all devices that   M
+                                                   support MPS
+ Bluetooth Profile
+ Descriptor List
+        Profile ID #0                     UUID     Multi Profile Specification               M
+         Parameter #0      Version        Uint16   0x0100                                    M        0x100
+ Supported Scenarios       MPS features   Uint64   Bitmask see Table 6.3                     M
+ MPSD                      flags
+
+ Supported Scenarios       MPS features   Uint64   Bitmask see Table 6.4                     C.1
+ MPMD                      flag
+ Supported Profile and     MPS features   Uint16   Bitmask see Table 6.5                     M
+ Protocol Dependencies     flags
+
+
+Table 6.2: SDP Record for an MPS Device
+C.1    Mandatory if support for MPMD use cases is available
+BLUETOOTH SPECIFICATION                                                                      Page 78 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+
+                                                                       Position in Bitmask
+
+
+
+                                                                                               Reference Section
+                               Feature Name
+
+
+                                                                       (LSB first)
+
+Answer Incoming Call during Audio Streaming (HFP-AG_A2DP-SRC)                0                4.1.1
+Answer Incoming Call during Audio Streaming (HFP-HF_A2DP-SNK)                1                4.1.1
+Outgoing Call during Audio Streaming (HFP-AG_A2DP-SRC)                       2                4.1.3
+Outgoing Call during Audio Streaming (HFP-HF_A2DP-SNK)                       3                4.1.3
+Reject/Ignore Incoming Call during Audio Streaming (HFP-AG_A2DP-SRC)         4                4.1.5
+Reject/Ignore Incoming Call during Audio Streaming (HFP-HF_A2DP-SNK          5                4.1.5
+HFP call termination during AVP connection (HFP-AG_A2DP-SRC)                 6                4.1.7
+HFP call termination during AVP connection (HFP-HF_A2DP-SNK)                 7                4.1.7
+Press Play on Audio Player during active call (HFP-AG_A2DP-SRC)              8                4.1.9
+Press Play on Audio Player during active call (HFP-HF_A2DP-SNK)              9                4.1.9
+Start Audio Streaming after AVRCP Play Command (HFP-AG_A2DP-SRC)          10                 4.1.11
+Start Audio Streaming after AVRCP Play Command (HFP-HF_A2DP-SNK)          11                 4.1.11
+Suspend Audio Streaming after AVRCP Pause/Stop    (HFP-AG_A2DP-           12
+                                                                                             4.1.12
+SRC)
+Suspend Audio Streaming after AVRCP Pause/Stop (HFP-HF_A2DP-SNK)          13                 4.1.12
+Data communication under PSDM (DUN) during active voice call (HFP-        14
+                                                                                              4.2.1
+AG_DUN-GW)
+Data communication under PSDM (DUN) during active voice call (HFP-        15
+                                                                                              4.2.1
+HF_DUN-DT)
+Outgoing voice call during Data communication under PSDM (DUN) –          16
+                                                                                              4.2.2
+(HFP-AG_DUN-GW)
+Outgoing voice call during Data communication under PSDM (DUN) –          17
+                                                                                              4.2.2
+(HFP-HF_DUN-DT)
+Incoming voice call during Data communication under PSDM (DUN) –          18
+                                                                                              4.2.3
+(HFP-AG_DUN-GW)
+Incoming voice call during Data communication under PSDM (DUN) –          19
+                                                                                              4.2.3
+(HFP-HF_DUN-DT)
+Start Audio Streaming during Data communication under PSDM (DUN) –        20
+                                                                                              4.2.4
+(A2DP-SRC_DUN-GW)
+Start Audio Streaming during Data communication under PSDM (DUN) –        21
+                                                                                              4.2.4
+(A2DP-SNK_DUN-DT)
+Data communication establishment under PSDM (DUN) during Audio            22
+                                                                                              4.2.6
+Streaming - (A2DP-SRC _DUN-GW)
+BLUETOOTH SPECIFICATION                                                                 Page 79 of 88
+Multi Profile Specification (MPS) v1.0
+
+Data communication establishment under PSDM (DUN) during Audio                  23
+                                                                                         4.2.6
+Streaming- (A2DP-SNK_DUN-DT)
+Terminate voice call / data call during data communication and voice call -     24
+                                                                                         4.2.8
+(HFP-AG_DUN-GW)
+Terminate voice call / data call during data communication and voice call -     25
+                                                                                         4.2.8
+(HFP-HF_DUN-DT)
+Data communication in Personal Area Network during active voice call            26
+                                                                                         4.3.1
+- (HFP-AG_PAN-NAP)
+Data communication in Personal Area Network during active voice call -          27
+                                                                                         4.3.1
+(HFP-HF_PAN-PANU)
+Outgoing voice call during Data communication in Personal Area Network –        28
+                                                                                         4.3.2
+(HFP-AG_PAN-NAP)
+Outgoing voice call during Data communication in Personal Area Network -        29
+                                                                                         4.3.2
+(HFP-HF_PAN-PANU)
+Incoming voice call during Data communication in Personal Area Network -        30
+                                                                                         4.3.3
+(HFP-AG_PAN-NAP)
+Incoming voice call during Data communication in Personal Area Network -        31
+                                                                                         4.3.3
+(HFP-HF_PAN-PANU)
+Start Audio Streaming during Data communication in Personal Area                32
+                                                                                         4.3.4
+Network- (A2DP-SRC_PAN-NAP)
+Start Audio Streaming during Data communication in Personal Area                33
+                                                                                         4.3.4
+Network- (A2DP-SNK_PAN-PANU)
+Data communication establishment in Personal Area Network during Audio          34
+                                                                                         4.3.5
+Streaming (A2DP-SRC_PAN-NAP)
+Data communication establishment in Personal Area Network during Audio          35
+                                                                                         4.3.5
+Streaming (A2DP-SNK_PAN_PANU)
+
+
+
+Phonebook Download during Audio Streaming (A2DP-SRC_PBAP-Server)                36       4.4.1
+Phonebook Download during Audio Streaming                                       37
+                                                                                         4.4.1
+(A2DP-SNK_PBAP-Client)
+Reserved for future Use                                                       38 - 63
+Table 6.3: Supported feature bitmask for MPSD scenarios
+BLUETOOTH SPECIFICATION                                                                         Page 80 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+
+                                                                         Position in Bitmask
+
+
+
+                                                                                                 Reference Section
+                               Feature Name
+
+
+                                                                         (LSB first)
+
+Answer Incoming Call during Audio Streaming                                    0               4.1.2
+(HFP-HF_ A2DP-SNK_AVRCP-CT)
+Answer Incoming Call during Audio Streaming (A2DP-SRC_AVRCP-TG)                1               4.1.2
+Outgoing Call during Audio Streaming -                                         2               4.1.4
+(HFP-HF_ A2DP-SNK_AVRCP-CT)
+Outgoing Call during Audio Streaming -                                         3               4.1.4
+(A2DP-SRC_AVRCP-TG)
+Reject/Ignore Incoming Call during Audio Streaming                             4               4.1.6
+(HFP-HF_ A2DP-SNK_AVRCP-CT)
+Reject/Ignore Incoming Call during Audio Streaming - (A2DP-SRC_AVRCP-          5               4.1.6
+TG)
+HFP Call termination during AVP connection                                     6               4.1.8
+-(HFP-AG)
+HFP Call termination during AVP connection                                     7               4.1.8
+-(HFP-HF_ A2DP-SNK_AVRCP-CT)
+HFP Call termination during AVP connection                                     8               4.1.8
+- (A2DP-SRC_AVRCP-TG)
+Press Play on Audio Player during active call - (HFP-HF_ A2DP-                 9               4.1.10
+SNK_AVRCP-CT)
+Press Play on Audio Player during active call - (A2DP-SRC_AVRCP-TG)         10                 4.1.10
+Start Audio Streaming after AVRCP Play Command (AVRCP-CT where the          11                 4.1.11
+same device does not carry out the role of an A2DP SNK)
+Start Audio Streaming after AVRCP Play Command (A2DP-SRC_AVRCP-             12                 4.1.11
+TG)
+Suspend Audio Streaming after AVRCP Pause/Stop                              13                  4.2
+(AVRCP-CT where the same device does not carry out the role of an A2DP
+SNK)
+Suspend Audio Streaming after AVRCP Pause/Stop                              14                  4.2
+(A2DP-SRC_AVRCP-TG)
+Start Audio streaming during Data communication under PSDM (A2DP-           15                 4.2.5
+SRC_AVRCP-TG)
+Start Audio streaming during Data communication under PSDM (A2DP-           16                 4.2.5
+SNK_AVRCP-CT_DUN-DT)
+Start Packet data communication during Audio streaming (A2DP-               17                 4.2.7
+SRC_AVRCP-TG)
+BLUETOOTH SPECIFICATION                                                                                     Page 81 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+
+                                                                                Position in Bitmask
+
+
+
+                                                                                                            Reference Section
+                                Feature Name
+
+
+                                                                                (LSB first)
+
+Start Packet data communication during Audio streaming (A2DP-                       18                   4.2.7
+SNK_AVRCP-CT_DUN-DT)
+Reserved for future use                                                        19 - 63
+Table 6.4: Supported feature bitmask for MPMD scenarios
+Dependency Name                                   Position in Bitmask (LSB first)                Reference
+                                                                                                  Section
+Sniff Mode During Streaming                                     1                                     6.3.1
+GAVDP Requirements                                              2                                     6.4
+ (Dis-)Connection Order / Behavior                              3                                     5.2.1
+ Reserved                                                      4-15
+Table 6.5 Supported Profile and Protocol Dependency Bitmask
+
+6.2 L2CAP Streaming Optimization
+For multi profile operation, the support of L2CAP features as defined in Table 6.6 is
+recommended. Implementations may use these L2CAP features in order to optimize
+media streaming operation.
+Protocol Channel              Profile(s)   L2CAP Feature(s)
+BNEP                          PAN          L2CAP streaming mode
+
+AVDTP media channel                        L2CAP streaming mode
+                              A2DP
+
+AVDTP signaling channel                    L2CAP Enhanced retransmission mode
+                              A2DP
+
+AVCTP control channel         AVRCP        L2CAP Enhanced retransmission mode
+AVCTP browsing channel                     Usage of L2CAP Enhanced retransmission mode
+                              AVRCP
+                                           shall be used as defined in AVRCP.
+RFCOMM                                     If L2CAP Basic Mode is used, it is recommended to
+                                           use an MTU that minimizes partial Baseband
+                              PBAP,        Packets. For profiles using OBEX, the OBEX MTU
+                              DUN, HFP     should also be chosen to minimize partial baseband
+                                           packets. This increases efficiency and enables
+                                           interleaving of media packets.
+Table 6.6 L2CAP Streaming Optimization
+The goal of applying the above L2CAP settings is to optimize Bluetooth media
+streaming running concurrently to other Bluetooth profiles. Applying a smaller MTU
+BLUETOOTH SPECIFICATION                                                       Page 82 of 88
+Multi Profile Specification (MPS) v1.0
+
+during Basic Mode operation will allow media packets to be interleaved with the data
+packets in the absence of Segmentation and Reassembly in L2CAP Basic Mode.
+
+6.3 Sniff Mode Handling
+For multi profile operation, the use of Sniff Mode is recommended, because it allows
+optimizing power consumption and multi device operation.
+Several individual Bluetooth profile specifications define recommendations and
+requirements on the support of Sniff Mode. In general, it is implementation dependent
+how to combine and/or trade-off recommendations for different profiles. However, the
+following rules shall be adhered to when using Sniff Mode in a multi profile environment:
+
+6.3.1 Sniff Mode during Streaming
+When a GAVDP connection is in the Streaming state, Sniff Mode shall be used only if
+the sniff parameters are sufficient to allow streaming throughput with the current media
+CODEC configuration.
+
+6.4 GAVDP Requirements
+For conformance to MPS the GAVDP_Suspend feature is mandatory when both A2DP
+and HFP are supported.
+
+6.5 A2DP Requirements
+When A2DP is used concurrently with any other profile the following set of requirements
+shall apply:
+In order to achieve an acceptable audio quality, the audio stream shall be maintained,
+but audio quality degradation may occur. This is defined in detail in sections 6.5.1 and
+6.5.2. A2DP-SRC Devices
+
+6.5.1       A2DP-SRC Devices
+   shall not introduce significant variance around ideal scheduling of packets over the
+    air to deliver and/or make available a continuous supply of audio data for rendering
+   may reconfigure the Media Codec to adapt to the current situation. When a stream is
+    in the AVDTP_state Streaming, it is recommended that the SRC employs Media
+    Codec parameter changes that do not mandate the successive completion of the
+    GAVDP procedures GAVDP_Suspend, GAVDP_Change_Parameters and
+    GAVDP_Start_Streaming. This avoids any audible interruption of the stream.
+    Dynamic modification of the SBC bitpool parameter within the limits of the values
+    initially negotiated for the Minimum/Maximum Bitpool Value SBC codec capabilities
+    is an example of a preferred type of parameter change. Other forms of Media Codec
+    reconfiguration may be carried out, but require stream suspension before
+    reconfiguration and stream resumption after reconfiguration using GAVDP_Suspend
+    and GAVDP_Start_Streaming respectively.
+BLUETOOTH SPECIFICATION                                                          Page 83 of 88
+Multi Profile Specification (MPS) v1.0
+
+6.5.2       A2DP-SNK Devices
+   shall not introduce significant variance around ideal timing of output audio data
+    delivery and/or availability to cause discernible discontinuities in the supply of audio
+    data for rendering
+   may reconfigure the Media Codec to adapt to the current situation, for example by
+    adjustment of the SBC bitpool value. Reconfiguration of the Media Codec by the
+    SNK device when a stream is in the AVDTP_state Streaming state mandates the
+    successive completion of the GAVDP procedures GAVDP_Suspend,
+    GAVDP_Change_Parameters and GAVDP_Start_Streaming.
+
+6.6 DUN Requirements
+When DUN is used concurrently with any other profile the following set of requirements
+shall apply:
+   Data traffic over DUN may be slowed down in favor of other concurrent profiles
+   The DUN data connection shall not be terminated due to the concurrent operation of
+    another profile
+   IP data traffic over DUN shall not be completely halted due to the operation of
+    another profile. IP data traffic is considered completely halted when the transmission
+    of an IP packet from the DUN DT to the DUN GW lasts longer than 1 second.
+   IP data traffic over DUN may be completely halted due to external constraints, e.g.
+    the unavailability of data traffic during active phone calls in some mobile networks)
+
+6.7 PAN Requirements
+When PAN is used concurrently with any other profile the following set of requirements
+shall apply:
+Data traffic may be slowed down in favor of other concurrent profiles
+   The PAN IP data connection shall not be terminated due to the concurrent operation
+    of another profile
+   IP data traffic shall not be completely halted due to the operation of another profile.
+    IP data traffic is considered completely halted when the transmission of an IP packet
+    from the PANU to the NAP lasts longer than 1 second.
+   IP data traffic over PAN may be completely halted due to external constraints, e.g.
+    the unavailability of data traffic during active phone calls in some mobile networks)
+
+6.7.1 PAN and DUN considerations (informative)
+Both PAN and DUN allow network access use cases. The following advantages apply to
+the PAN profile:
+   Multiuser benefit (multiple clients can share the same access point)
+   Better multiplexing behavior of profiles, because RFCOMM is not used
+BLUETOOTH SPECIFICATION                                                      Page 84 of 88
+Multi Profile Specification (MPS) v1.0
+
+   Better performance, because no serial emulation layers like in DUN are present
+
+6.8 AVRCP Requirements
+6.8.1 AVRCP Features
+Support of AVRCP_Pause is mandatory for all devices supporting AVRCP Cat 1.
+Support of the EVENT_PLAYBACK_STATUS_CHANGED notification is mandatory for CT
+and TG. It will ensure that the CT knows the play back state of the media player in order
+to better support parallel usage of A2DP and provide a better user experience.
+BLUETOOTH SPECIFICATION                                                                  Page 85 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+7 References
+Number       Reference
+[1]          Specification of the Bluetooth System, Core Package Version 2.1 or later,
+
+[2]          Document Naming Procedure, Bluetooth SIG (BARB Approved)
+
+[3]          Bluetooth Documentation Review Guidelines, V10r04, 20 January 2004
+
+[4]          ITU-T Recommendation Z.120, Message Sequence Chart (MSC)
+BLUETOOTH SPECIFICATION                                                                                                                  Page 86 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+8 List of Figures
+
+Figure 2.1: MPS Configurations .................................................................................................................. 13
+Figure 3.1: Multiple Connected Devices ..................................................................................................... 18
+Figure 4.1: HFP + AVP MPSD .................................................................................................................... 19
+Figure 4.2: HFP + AVP MPMD ................................................................................................................... 19
+Figure 4.3: Answer Incoming Call during Audio Streaming (MPSD) .......................................................... 21
+Figure 4.4: Answer Incoming Call during Audio Streaming (MPMD) .......................................................... 23
+Figure 4.5: Outgoing Call during Audio Streaming (MPSD) ....................................................................... 25
+Figure 4.6: Outgoing Call during Audio Streaming (MPMD) ....................................................................... 27
+Figure 4.7: Reject/Ignore Incoming Call during Audio Streaming (MPSD) ................................................. 29
+Figure 4.8: Reject/Ignore Incoming Call during Audio Streaming (MPMD) ................................................ 31
+Figure 4.9: HFP Call Termination during AVP Connection (MPSD) ........................................................... 33
+Figure 4.10: HFP Call Termination during AVP Connection (MPMD) ........................................................ 35
+Figure 4.11: Press Play on Audio Player during active call (MPSD) .......................................................... 37
+Figure 4.12: Press Play on Audio Player during active call (MPMD) .......................................................... 39
+Figure 4.13: Start Audio Streaming after AVRCP_Play (MPSD) ................................................................ 41
+Figure 4.14: Suspend Audio Streaming after AVRCP_Pause (MPSD) ...................................................... 42
+Figure 4.15: DUN related MPSD ................................................................................................................. 43
+Figure 4.16: DUN related MPMD ................................................................................................................ 43
+Figure 4.17: Data communication under PSDM during active voice call .................................................... 45
+Figure 4.18: Outgoing voice call during Data communication under PSDM ............................................... 47
+Figure 4.19: Incoming voice call during Data communication under PSDM ............................................... 49
+Figure 4.20: Start Audio Streaming during Data communication under PSDM .......................................... 51
+Figure 4.21: Start Audio Streaming during Data communication under PSDM .......................................... 52
+Figure 4.22: Start Audio streaming during Data communication under PSDM (MPMD) ............................ 54
+Figure 4.23: Data communication establishment under PSDM during Audio Streaming ........................... 56
+Figure 4.24: Start Packet data communication during Audio streaming (MPMD) ...................................... 58
+Figure 4.25: Terminate voice call / data call during data communication and voice call ............................ 60
+Figure 4.26: Terminate voice call / data call during data communication and voice call ............................ 61
+Figure 4.27: PAN related MPSD ................................................................................................................. 62
+Figure 4.28: Data communication in Personal Area Network during active voice call (MPSD) .................. 63
+Figure 4.29: Outgoing voice call during Data communication in a Personal Area Network ....................... 65
+Figure 4.30: Incoming voice call during Data communication in a Personal Area Network ....................... 67
+Figure 4.31: Start Audio Streaming during Data communication in PAN ................................................... 69
+Figure 4.32: Data communication establishment in Personal Area Network during Audio Streaming
+    (MPSD) ................................................................................................................................................. 71
+Figure 5.1: Convention for MPS AVP Suspension Procedure .................................................................... 75
+Figure 5.2: MPS AVP Suspension Procedure ............................................................................................ 75
+BLUETOOTH SPECIFICATION                                                                                                              Page 87 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+
+9 List of Tables
+
+Table 1.1 Acronyms .................................................................................................................................... 11
+Table 2.1: Profile Version ............................................................................................................................ 14
+Table 6.1: Profile Dependencies ................................................................................................................. 77
+Table 6.2: SDP Record for an MPS Device ................................................................................................ 77
+Table 6.3: Supported features bitmask for MPSD scenarios ...................................................................... 79
+Table 6.4: Supported feature bitmask for MPMD scenarios ....................................................................... 81
+Table 6.6 L2CAP Streaming Optimization .................................................................................................. 81
+BLUETOOTH SPECIFICATION                                                                          Page 88 of 88
+Multi Profile Specification (MPS) v1.0
+
+
+10 Appendix A – Reference of Commands, Roles and
+   Features of Other Profiles Used in MPS
+The following table defines the references used throughout this specification that have
+been introduced for the purpose of better readability and maintainability of MPS.
+ Item                                    Meaning
+                                         Issue the AVRCP category 1 PASSTHROUGH commands for
+ AVRCP_Pause                             „press‟ and „release‟ in the correct order with an operation_id of
+                                         pause.
+ GAVDP_Suspend                           Execution of the Suspend Procedure as defined in GAVDP
+                                         Issue the AVRCP category 1 PASSTHROUGH commands for
+ AVRCP_Play                              „press‟ and „release‟ in the correct order with an operation_id of
+                                         play
+ AVRCP_Play_Response                     Issue the AVRCP category 1 PASSTHROUGH response ok
+
+ GAVDP_Start_Streaming Execution of the Start Streaming Procedure as defined in
+                                         GAVDP
+ AVDTP_state                             Any of the states defined in the AVDTP state machine
+ AVRCP-TG                                AVRCP TG Category 1
+ AVRCP-CT                                AVRCP CT Category 1
+

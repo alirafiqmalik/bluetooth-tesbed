@@ -1,0 +1,11 @@
+logs/captures/
+bluetooth.btsnoop
+packet_timeline.txt
+__pycache__/
+
+# Sensitive diagnostic data (device addresses, keys, account/package data) -
+# see logs/README.md: "Do not publish these files without a privacy review."
+logs/phone_bugreport/
+logs/phone_bugreport.zip
+logs/out.btsnoop
+logs/phone_bt.log

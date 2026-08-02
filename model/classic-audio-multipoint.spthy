@@ -1,0 +1,272 @@
+theory ClassicAudioMultipoint
+begin
+
+/* SOURCE:
+     .temp/README.md
+     .temp/scenario-protocol-map.md
+     .temp/classic-audio-notes.md
+     .temp/capture-analysis-checklist.md
+     .temp/spec-text/A2DP.txt, GAVDP.txt, AVDTP.txt, AVRCP.txt, AVCTP.txt,
+                      MPS.txt, HFP.txt, CORE.txt, ASSIGNED-NUMBERS.txt
+
+   SCENARIO:
+     Headphones (the MPMD "middle device", MPS 3.1) hold two independent
+     BR/EDR ACL links: one to a tablet, one to a laptop. The tablet pauses
+     video playback; the reported symptom is repeated Bluetooth disconnect
+     and reconnect cycles rather than a plain AVDTP Suspend. This model
+     represents the Classic Audio wire protocol (AVRCP/AVCTP, GAVDP/AVDTP,
+     HCI) for that scenario so that a later property-authoring step can ask
+     which post-pause outcomes are reachable. No property is claimed here.
+
+   MODEL ASSUMPTIONS:
+   A1. The public channel between each source and the headphones is
+       controlled by the standard Dolev-Yao adversary (default unnamed
+       channel for all out/in). No key material or principal compromise is
+       modeled: the studied failure is a connection/session state-machine
+       question, not a secrecy or authentication property.
+   A2. L2CAP channel establishment for AVCTP (PSM 0x0017) and AVDTP
+       (PSM 0x0019) is abstracted into single 'l2cap-open-avctp' and
+       'l2cap-open-avdtp' messages. The notes use these PSM values only as
+       capture filters, not as protocol content that gates behavior.
+   A3. AVDTP stream configuration/Open signaling is abstracted into one
+       'avdtp-open' message and an 'open' state. The notes name Start
+       (0x07), Close (0x08), Suspend (0x09), and Abort (0x0A) (AVDTP 8.5)
+       but do not name an Open/Configuration signal ID, so none is
+       asserted here.
+   A4. AVDTP Open/Start/Suspend are modeled as request/response exchanges.
+       Open and Start responses are modeled as always 'accepted' during
+       initial setup, which is out of scope for the diagnosed failure.
+       Suspend additionally models an explicit 'rejected' outcome: the
+       honest Headphones role always accepts Suspend (matching the
+       "Pause, accepted Suspend, stable ACL: normal Classic stream
+       suspension" baseline), but a source must defensively parse a
+       'rejected' response because the adversary can inject one — session
+       identifiers travel in the clear, so this reflects the "signaling
+       message loss" risk noted at AVDTP 9.11, not a spec-mandated
+       rejection condition.
+   A5. MPS's AVP Suspension Procedure (MPS 4.1.12) is deliberately NOT
+       modeled as governing this scenario: MPS scopes that procedure to a
+       Multiple Profiles Single Device (MPSD) pair, not the Multiple
+       Profiles Multiple Devices (MPMD) arrangement here (MPS 3.1, 4.1.12).
+       Its absence is the documented standardization gap this model
+       exists to expose, not an omission.
+   A6. No specification read here (GAVDP, AVDTP, MPS) standardizes the
+       headphones' post-Suspend source-arbitration policy. It is modeled
+       as an external nondeterministic choice among the concrete outcomes
+       named in the "Failure boundary" and "Interpretation patterns"
+       analysis: remain Open, AVDTP Close, AVDTP Abort, AVCTP
+       control-channel disconnect, headphones-initiated ACL disconnect, or
+       reactivation of the other source's suspended stream. No branch is
+       asserted to be what real firmware does.
+   A7. Cross-session arbitration state (which source is active, each
+       source's current session id, and each source's AVDTP stream state)
+       is kept in the global SAPIC+ store rather than direct process-to-
+       process signaling, because the specifications describe this
+       coordination only functionally ("Their firmware selects the active
+       source and coordinates each standardized profile") without a wire
+       protocol between the two independent per-source sessions.
+   A8. Source and HeadphonesLink role instances are unbounded via
+       replication, so repeated connect/disconnect cycles for the same
+       device identity are reachable as separate sessions with fresh
+       session identifiers. This over-approximates a real device's single
+       active session per identity but is needed to represent the
+       reported "repeated disconnections and reconnections" symptom.
+   A9. HFP call preemption (MPS 4.1, 4.1.8; HFP 4.11-4.12) is out of
+       scope: the reported failure is media-only, and the notes flag HFP
+       only as a check for false call-state transitions.
+   A10. This model covers only the Classic Audio path (A2DP/AVRCP/GAVDP/
+       AVDTP over BR/EDR), matching the README's main conclusion that the
+       reported behavior is "probably on the Classic path unless all
+       three products support LE Audio for media." An LE Audio model
+       (MCS/MCP/CAP/BAP/ASCS) is left as separate future work so that
+       ASCS's per-client ASE state (ASCS 4.1) is not conflated with
+       AVDTP's shared per-endpoint state.
+
+   TOOLING CAVEAT (confirmed with tamarin-prover 1.12.0, native `spthy` mode):
+     This file parses, translates, and closes cleanly (Theory loaded /
+     translated / closed, 0 errors). It reports a non-fatal wellformedness
+     warning: "There is an unlock that cannot be matched with a lock," on
+     the lock/unlock pair inside HeadphonesReactivateOther. This is a
+     static-analysis limitation in how SAPIC+ pairs lock/unlock across a
+     lock nested inside one branch of a wide `+` (external choice) chain
+     (HeadphonesStreaming has 6 such branches); it is not a change to
+     protocol behavior and was deliberately left as-is rather than
+     restructured, since collapsing the choice or lock placement to silence
+     it would be exactly the kind of protocol simplification this
+     protocol-authoring step must not do. Tamarin's own message notes
+     "analysis results might be wrong" for anything that later relies on
+     this lock; any later property-authoring step reasoning about mutual
+     exclusion on `<'active-source',HP>` should account for this.
+
+   EVENT INTERFACE (for a later property-authoring step; no lemmas here):
+     ConnectAttempt(Src, HP, sid)
+     AclUp(Src, HP, sid)
+     AclDown(Src, HP, sid, reason)
+     AvctpConnected(Src, HP, sid)
+     AvctpDisconnected(Src, HP, sid)
+     AvdtpState(Src, HP, sid, state)        state in {'idle','open','streaming'}
+     AppPause(Src, HP, sid)
+     AvrcpNotify(Src, HP, sid, status)      status in {'playing','paused'}
+     AvrcpPause(Src, HP, sid)
+     SuspendAccepted(Src, HP, sid)
+     SuspendRejected(Src, HP, sid)
+     ActiveSourceAssigned(HP, Src, sid)
+*/
+
+/* ===================== Source role (Tablet / Laptop) =====================
+   Macros are declared in callee-before-caller order (Tamarin 1.12.0 requires
+   a let-macro to be defined before it is referenced; the process bodies
+   below are unchanged from the original top-down presentation). */
+
+let SourceOpenIdle(Self, HP, sid) =
+  (
+    in(msg);
+    (
+      let <'avdtp-close', =Self, =HP, =sid> = msg in
+        event AvdtpState(Self, HP, sid, 'idle')
+    + let <'avdtp-abort', =Self, =HP, =sid> = msg in
+        event AvdtpState(Self, HP, sid, 'idle')
+    + let <'avctp-disconnect', =Self, =HP, =sid> = msg in
+        event AvctpDisconnected(Self, HP, sid)
+    + let <'hci-disc-ind', =Self, =HP, =sid, reason> = msg in
+        event AclDown(Self, HP, sid, reason)
+    + let <'avdtp-start', =Self, =HP, =sid> = msg in
+        out(<'avdtp-start-rsp', Self, HP, sid, 'accepted'>);
+        event AvdtpState(Self, HP, sid, 'streaming')
+    )
+  )
+  +
+  ( out(<'hci-disc-req', Self, HP, sid, '0x16'>); event AclDown(Self, HP, sid, '0x16') )
+
+let SourceStreaming(Self, HP, sid) =
+  event AppPause(Self, HP, sid);
+  out(<'avrcp-notify', Self, HP, sid, 'paused'>);
+  event AvrcpNotify(Self, HP, sid, 'paused');
+  out(<'avrcp-pause', Self, HP, sid>);
+  event AvrcpPause(Self, HP, sid);
+  out(<'avdtp-suspend', Self, HP, sid>);
+  in(m6);
+  let <'avdtp-suspend-rsp', =Self, =HP, =sid, susp> = m6 in
+  if susp = 'accepted' then
+    (
+      event SuspendAccepted(Self, HP, sid);
+      event AvdtpState(Self, HP, sid, 'open');
+      SourceOpenIdle(Self, HP, sid)
+    )
+  else
+    event SuspendRejected(Self, HP, sid)
+
+let Source(Self, HP) =
+  new sid;
+  event ConnectAttempt(Self, HP, sid);
+  out(<'hci-conn-req', Self, HP, sid>);
+  in(m1);
+  let <'hci-conn-complete', =Self, =HP, =sid, 'success'> = m1 in
+  event AclUp(Self, HP, sid);
+  out(<'l2cap-open-avctp', Self, HP, sid>);
+  in(m2);
+  let <'avctp-connected', =Self, =HP, =sid> = m2 in
+  event AvctpConnected(Self, HP, sid);
+  out(<'l2cap-open-avdtp', Self, HP, sid>);
+  in(m3);
+  let <'avdtp-connected', =Self, =HP, =sid> = m3 in
+  out(<'avdtp-open', Self, HP, sid>);
+  in(m4);
+  let <'avdtp-open-rsp', =Self, =HP, =sid, 'accepted'> = m4 in
+  event AvdtpState(Self, HP, sid, 'open');
+  out(<'avdtp-start', Self, HP, sid>);
+  in(m5);
+  let <'avdtp-start-rsp', =Self, =HP, =sid, 'accepted'> = m5 in
+  event AvdtpState(Self, HP, sid, 'streaming');
+  SourceStreaming(Self, HP, sid)
+
+/* ===================== Headphones role (per source link) ===================== */
+
+let HeadphonesReactivateOther(HP, Self, Other) =
+  lookup <'avdtp-stream', Other> as otherState in
+  if otherState = 'open' then
+  (
+    lookup <'sid', Other> as otherSid in
+    (
+      lock <'active-source', HP>;
+      insert <'active-source', HP>, Other;
+      event ActiveSourceAssigned(HP, Other, otherSid);
+      unlock <'active-source', HP>;
+      out(<'avdtp-start', Other, HP, otherSid>);
+      in(m9);
+      let <'avdtp-start-rsp', =Other, =HP, =otherSid, 'accepted'> = m9 in
+      (
+        insert <'avdtp-stream', Other>, 'streaming';
+        event AvdtpState(Other, HP, otherSid, 'streaming')
+      )
+    )
+  )
+
+let HeadphonesStreaming(HP, Self, Other, sid) =
+  in(m6);
+  let <'avrcp-pause', =Self, =HP, =sid> = m6 in
+  event AvrcpPause(Self, HP, sid);
+  in(m7);
+  let <'avdtp-suspend', =Self, =HP, =sid> = m7 in
+  insert <'avdtp-stream', Self>, 'open';
+  event AvdtpState(Self, HP, sid, 'open');
+  out(<'avdtp-suspend-rsp', Self, HP, sid, 'accepted'>);
+  event SuspendAccepted(Self, HP, sid);
+  lock <'active-source', HP>;
+  insert <'active-source', HP>, 'none';
+  unlock <'active-source', HP>;
+  (
+      0
+    + ( out(<'avdtp-close', Self, HP, sid>); event AvdtpState(Self, HP, sid, 'idle') )
+    + ( out(<'avdtp-abort', Self, HP, sid>); event AvdtpState(Self, HP, sid, 'idle') )
+    + ( out(<'avctp-disconnect', Self, HP, sid>); event AvctpDisconnected(Self, HP, sid) )
+    + ( out(<'hci-disc-ind', Self, HP, sid, '0x13'>); event AclDown(Self, HP, sid, '0x13') )
+    + ( in(m8);
+        let <'hci-disc-req', =Self, =HP, =sid, reason> = m8 in
+        event AclDown(Self, HP, sid, reason) )
+    + HeadphonesReactivateOther(HP, Self, Other)
+  )
+
+let HeadphonesOpen(HP, Self, Other, sid) =
+  in(m5);
+  let <'avdtp-start', =Self, =HP, =sid> = m5 in
+  insert <'avdtp-stream', Self>, 'streaming';
+  event AvdtpState(Self, HP, sid, 'streaming');
+  lock <'active-source', HP>;
+  insert <'active-source', HP>, Self;
+  event ActiveSourceAssigned(HP, Self, sid);
+  unlock <'active-source', HP>;
+  out(<'avdtp-start-rsp', Self, HP, sid, 'accepted'>);
+  HeadphonesStreaming(HP, Self, Other, sid)
+
+let HeadphonesLink(HP, Self, Other) =
+  in(m1);
+  let <'hci-conn-req', =Self, =HP, sid> = m1 in
+  insert <'acl', Self>, 'up';
+  insert <'sid', Self>, sid;
+  insert <'avdtp-stream', Self>, 'idle';
+  event AclUp(Self, HP, sid);
+  out(<'hci-conn-complete', Self, HP, sid, 'success'>);
+  in(m2);
+  let <'l2cap-open-avctp', =Self, =HP, =sid> = m2 in
+  event AvctpConnected(Self, HP, sid);
+  out(<'avctp-connected', Self, HP, sid>);
+  in(m3);
+  let <'l2cap-open-avdtp', =Self, =HP, =sid> = m3 in
+  out(<'avdtp-connected', Self, HP, sid>);
+  in(m4);
+  let <'avdtp-open', =Self, =HP, =sid> = m4 in
+  insert <'avdtp-stream', Self>, 'open';
+  event AvdtpState(Self, HP, sid, 'open');
+  out(<'avdtp-open-rsp', Self, HP, sid, 'accepted'>);
+  HeadphonesOpen(HP, Self, Other, sid)
+
+process:
+  (
+      !Source('Tablet', 'Headphones')
+    | !Source('Laptop', 'Headphones')
+    | !HeadphonesLink('Headphones', 'Tablet', 'Laptop')
+    | !HeadphonesLink('Headphones', 'Laptop', 'Tablet')
+  )
+
+end

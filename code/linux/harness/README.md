@@ -1,0 +1,124 @@
+# Linux BlueZ recon / pairing-security harness
+
+Talks to `bluetoothd` directly over D-Bus (via `dbus-next`, pure Python, no
+native build) instead of scripting the `bluetoothctl` CLI. We tried the CLI
+approach first this session and hit real, repeated failures: ANSI escape
+codes break naive output parsing, backgrounding it in an interactive shell
+can leave the process job-control-stopped without warning, and there is no
+reliable way to tell when an async operation like pairing has actually
+finished versus just been requested. D-Bus calls are awaitable and don't
+have any of these problems.
+
+`dbus-python` (the more common binding) turned out not to be installed on
+this machine -- what `import dbus` picked up was an unrelated stray
+namespace directory from `python-pyqt5` that happened to shadow the name.
+`dbus-next` avoided that whole problem and needs no system package or
+sudo to install.
+
+## Setup
+
+```
+python3 -m venv .venv      # from the repo root
+.venv/bin/pip install dbus-next
+```
+
+btmon needs root (`CAP_NET_ADMIN`) to open the HCI monitor socket, and
+`pairing_probe.py` does not escalate privileges itself -- start it
+yourself, in a separate terminal, before running the probe:
+
+```
+sudo btmon -w /path/to/capture.snoop
+sudo chmod a+r /path/to/capture.snoop    # so this venv can read it back
+```
+
+## Tools
+
+### `recon.py` -- discovery
+
+```
+.venv/bin/python3 code/linux/harness/recon.py --seconds 20 --json devices.json
+```
+
+Runs BlueZ discovery (BR/EDR inquiry + LE scan together) for the given
+window, then lists every device BlueZ knows about: address, name, RSSI,
+paired/bonded/connected state, and any UUIDs already resolved. `[PBC]`
+flags in the printed table mean Paired / Bonded / Connected.
+
+Known gap: RSSI often comes back `n/a` for devices already cached from a
+prior scan, since BlueZ doesn't always refresh it without a fresh
+advertisement in the current window. Not chased down yet -- doesn't block
+anything else here.
+
+### `pairing_probe.py` -- pairing security-parameter capture
+
+```
+.venv/bin/python3 code/linux/harness/pairing_probe.py AC:80:0A:2E:43:60 \
+    --snoop-file /path/to/capture.snoop \
+    --json report.json
+```
+
+Formalizes the manual procedure validated against a real Sony WH-1000XM4
+pairing earlier in this research:
+
+1. Registers our own pairing agent (`KeyboardDisplay` capability by
+   default -- the most capable common choice, so whatever association
+   model results reflects the *target's* capability, not a downgrade
+   caused by presenting a weak one ourselves).
+2. By default (`--no-fresh` to disable) removes any existing bond first,
+   so the pairing is a real fresh negotiation, not a cached result.
+3. Waits for the device to be discoverable if it isn't already known.
+4. Calls `Pair()` and waits for it to actually resolve (success or
+   error) -- no more guessing with `sleep N`.
+5. Re-reads the live btmon capture and parses out what was *actually*
+   negotiated over the air, via `btmon_parse.py`.
+
+Works for both BR/EDR (SSP) and LE (SMP) targets; the report has separate
+`bredr` and `le` sections since a dual-mode device can behave differently
+on each transport.
+
+### `btmon_parse.py` -- the actual security-parameter extraction
+
+Standalone, testable independent of live hardware -- point it at any
+`btmon -r`-decoded capture text. Extracts, per transport:
+
+- IO capability declared by each side, and the resulting association
+  model (Just Works / Numeric Comparison / Passkey Entry), derived from
+  the Core Spec's IO-capability mapping table with the "NoInputNoOutput
+  on either side forces Just Works" override applied first.
+- BR/EDR: link key type (authenticated vs. unauthenticated,
+  P-192 vs P-256), and the negotiated encryption key size in bytes (the
+  KNOB-relevant parameter).
+- LE: `Authentication requirement` flags (Bonding / MITM / SC /
+  Keypresses / CT2), max encryption key size offered, and the pairing
+  failure reason if the exchange didn't complete.
+
+Matches on the HCI/SMP **opcode**, not the English event name -- btmon
+truncates long event names in its header column for alignment (e.g. "IO
+Capability Req.." for the Reply command), which silently breaks
+substring matching on the full name. Opcodes are never truncated.
+
+Validated against two real, live captures during this session, both
+cross-checked by hand against the raw btmon text before being trusted:
+
+- **Sony WH-1000XM4** (BR/EDR): `DisplayYesNo` (us) vs `NoInputNoOutput`
+  (XM4) -> correctly resolved to Just Works; link key type
+  `Unauthenticated Combination key from P-192`; encryption key size 16
+  bytes (128-bit, no downgrade).
+- **Govee smart-bulb** (LE, `EB:6A:45:C6:41:75`, used only as a
+  low-stakes validation target of opportunity -- not one of the three
+  actual research devices): our `Pairing Request` (`KeyboardDisplay`,
+  `Bonding, MITM, SC, No Keypresses, CT2`, max key size 16) correctly
+  extracted; device sent `Pairing Failed` (`Unspecified reason`) with no
+  `Pairing Response` at all -- it rejected the pairing outright rather
+  than negotiating, which the parser correctly represents as an
+  incomplete/failed exchange rather than guessing at a result.
+
+## What this harness cannot do
+
+Same hardware ceiling established earlier in this research: no raw
+LMP-level packet forging (KNOB/BIAS/BLURtooth-style downgrade attacks),
+no promiscuous sniffing of a connection between two *other* devices. This
+harness only sees traffic for connections *it* is a party to. See
+`research-notes.md` for the full writeup of why (Intel AX201 has no
+InternalBlue support; same conclusion independently reached for the
+Pixel's Broadcom chip).

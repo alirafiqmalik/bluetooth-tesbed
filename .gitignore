@@ -9,3 +9,4 @@ logs/phone_bugreport/
 logs/phone_bugreport.zip
 logs/out.btsnoop
 logs/phone_bt.log
+.venv/

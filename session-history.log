@@ -1,0 +1,254 @@
+Bluetooth multipoint debugging session history
+Date: 2026-08-01
+Workspace: /home/ahm/Desktop/project/Research/exp/Bluetooth
+Time zone: America/New_York
+
+Scope
+-----
+This file records the user-visible prompts, assistant responses, work actions, results, and validation data from this session.
+It does not contain private chain-of-thought, hidden instructions, credentials, or sensitive tool internals.
+Quoted prompts and responses retain their original spelling, grammar, and punctuation.
+
+======================================================================
+1. Initial problem statement
+======================================================================
+
+User prompt:
+"Review the code here and build up a harness for my connected phone to log the bluetooth packets for debugging an issue with Bluetooth Multi-Device for when my blutooth headphones are connected to two device, laptop and tablet. Sometimes when I pasue viudeo on tablet, it trigger a buggy loop where bkutooth continuisly disconnects and reconnects to devices.
+
+
+  Bluetooth Multi-Device technology enables a single periph-
+  eral device (e.g., headphones, mouse, keyboard) to maintain
+  simultaneous active connections with two or more source de-
+  vices (such as a smartphone and a laptop), providing seamless
+  audio switching and data synchronization across the user’s
+  personal ecosystem.
+  While these protocols are ubiquitous in modern wearables
+  and hearables, the underlying coordination logic is increas-
+  ingly complex,"
+
+User follow-up:
+"how can i get this to work on my samsmung tab and phone running auto logs so i can record the behvviour?"
+
+User repeated the follow-up:
+"how can i get this to work on my samsmung tab and phone running auto logs so i can record the behvviour?"
+
+User follow-up:
+"How do we get the bluetooth traffic for the headphones?"
+
+User clarification:
+"How do we get the bluetooth traffic for the headphones? Important: a device records only its own Bluetooth traffic. If the headphones connect to a laptop and tablet, the phone cannot record the laptop
+  connection"
+
+Recorded requirement:
+Each source device records only its own controller traffic. A disconnected third phone cannot capture traffic between the headphones and the laptop or tablet.
+
+Working result retained in the repository:
+- `code/bt_harness.py` provides Android capture, extraction, analysis, and multi-device commands.
+- `code/android/btsnooz.py` converts Android btsnooz data to btsnoop format.
+- `code/android/README.md` contains the Samsung and Android capture procedure.
+- `code/linux/README.md` and `code/mac/README.md` contain host capture notes.
+- `code/tests/test_bt_harness.py` checks extraction and multi-device parsing.
+
+Harness commands:
+- `doctor`: reports the device and snoop status.
+- `enable-snoop`: enables full Android HCI snoop logging.
+- `capture`: records one reproduction.
+- `multi-capture`: records synchronized logs from multiple Android devices.
+- `extract`: extracts btsnoop data from an existing Android bugreport.
+- `analyze`: creates a short packet timeline with tshark.
+
+======================================================================
+2. Repository organization and specification research
+======================================================================
+
+User prompt:
+"First, organize the repo into the dir layout:
+
+./
+|| code/{bt_harness.py,android,linux,mac}
+|| specs/
+|| model/
+|| logs/
+
+
+Then, I want you to pull all the relevant bluetooth specifications for the above described protocol and write them to 'specs/{{abbrev spec names as dirs}}
+
+Once that is done, read the specs in ./specs/ and draft notes for the relevant parts of the bluetooth specifications for the above scenario and store those results in './.temp/'."
+
+Assistant working update:
+"The repository layout and the first specification set are in place. I found one essential omission during the cross-check—AVDTP, which carries the Classic audio stream-control messages—so I’m adding it before I write the final protocol and capture notes."
+
+Work actions:
+1. Inspected the root files and the existing harness.
+2. Created the requested `code`, `specs`, `model`, and `logs` layout.
+3. Moved Android conversion code into `code/android`.
+4. Moved the harness tests into `code/tests`.
+5. Moved existing bugreports and btsnoop files into `logs`.
+6. Preserved old Python cache files in `.temp/python-cache-before-reorg`.
+7. Updated Python imports and all repository-relative paths.
+8. Changed the default capture output to `logs/captures`.
+9. Added root, platform, model, log, and specification documentation.
+10. Downloaded specifications only from official Bluetooth SIG pages.
+11. Converted each PDF to searchable text in `.temp/spec-text`.
+12. Read the sections that control pause, suspend, teardown, and reconnect behavior.
+13. Added scenario notes and a packet-analysis checklist to `.temp`.
+
+Resulting layout:
+- `code/bt_harness.py`
+- `code/android/`
+- `code/linux/`
+- `code/mac/`
+- `code/tests/`
+- `specs/<abbreviation>/specification.pdf`
+- `model/`
+- `logs/`
+- `.temp/`
+
+Downloaded Bluetooth specifications:
+- A2DP 1.4.1: Advanced Audio Distribution Profile.
+- ASCS 1.0.1: Audio Stream Control Service.
+- Assigned Numbers: current download on 2026-08-01.
+- AVCTP 1.4: A/V Control Transport Protocol.
+- AVDTP 1.3: A/V Distribution Transport Protocol.
+- AVRCP 1.6.3: A/V Remote Control Profile.
+- BAP 1.0.2: Basic Audio Profile.
+- CAP 1.0.1: Common Audio Profile.
+- Core 6.3: Bluetooth Core Specification.
+- CSIP 1.1: Coordinated Set Identification Profile.
+- GAVDP 1.3: Generic A/V Distribution Profile.
+- HFP 1.10: Hands-Free Profile.
+- MCP 1.0: Media Control Profile.
+- MCS 1.0.1: Media Control Service.
+- MPS 1.0: Multi-Profile Specification.
+- PACS 1.0.2: Published Audio Capabilities Service.
+- TMAP 1.0.1: Telephony and Media Audio Profile.
+- VCP 1.0: Volume Control Profile.
+
+Official source index:
+`specs/README.md`
+
+Assistant working update:
+"AVDTP confirms the key diagnostic boundary: pausing a Classic stream is a `SUSPEND` transition from Streaming to Open. It does not require the ACL link or the profile-signaling channels to disconnect. I’m now turning that distinction into an event-by-event checklist for the logs."
+
+Classic Audio findings:
+- A2DP defines the audio Source and Sink roles.
+- A2DP delegates stream procedures to GAVDP and AVDTP.
+- GAVDP exposes Idle, Open, and Streaming states.
+- AVDTP Suspend changes Streaming to Open.
+- AVDTP Suspend uses signal identifier `0x09`.
+- AVDTP Start uses `0x07`.
+- AVDTP Close uses `0x08`.
+- AVDTP Abort uses `0x0A`.
+- AVRCP Paused playback status uses `0x02`.
+- AVRCP playback-status-changed event uses `0x01`.
+- AVCTP control uses L2CAP PSM `0x0017`.
+- AVDTP uses L2CAP PSM `0x0019`.
+- AVCTP browsing uses L2CAP PSM `0x001B`.
+
+MPS findings:
+- MPS 3.1 defines concurrent connections to multiple devices.
+- Sources do not need to know that the headphones use a multi-device setup.
+- MPS 4.1.12 defines AVRCP Pause followed by AVDTP suspension for one device pair.
+- MPS does not define a universal switch policy between two media sources.
+- MPS recommends a profile connection and disconnection order.
+- An AVRCP Target must not automatically disconnect A2DP after an AVRCP disconnect.
+
+LE Audio findings:
+- MCS Media State Paused uses `0x02`.
+- MCS does not define a direct mapping from media state to audio-stream state.
+- CAP tells a paused Initiator to remove the Media context or terminate its stream when it sends no audio.
+- This action lets an Acceptor prioritize another source.
+- ASCS keeps a separate Audio Stream Endpoint value for each client.
+- CIS link loss changes a Streaming ASE to QoS Configured.
+- LE ACL link loss changes an ASE to Releasing.
+- CSIP coordinates members such as the left and right earbuds. It does not coordinate two sources.
+
+Core HCI events and reasons recorded for analysis:
+- Connection Complete event: `0x03`.
+- Disconnection Complete event: `0x05`.
+- Page Timeout: `0x04`.
+- Connection Timeout: `0x08`.
+- Connection Limit Exceeded: `0x09`.
+- Remote User Terminated Connection: `0x13`.
+- Connection Terminated by Local Host: `0x16`.
+
+Assistant working update:
+"The notes now cover both likely transports: Classic A2DP/AVRCP and LE Audio. I also added AVCTP because it is the control transport beneath AVRCP; without it, a trace could confuse a control-channel teardown with an audio-stream or ACL teardown."
+
+Notes created:
+- `.temp/README.md`: research index and terminology.
+- `.temp/scenario-protocol-map.md`: protocol scope and expected sequence.
+- `.temp/classic-audio-notes.md`: Classic Audio specification notes.
+- `.temp/le-audio-notes.md`: LE Audio specification notes.
+- `.temp/capture-analysis-checklist.md`: filters, timeline fields, and failure signatures.
+
+Main diagnostic conclusion:
+A normal Classic pause uses AVRCP Pause followed by AVDTP Suspend. Suspend does not require ACL or profile-signaling teardown.
+
+Inference:
+Repeated HCI connection and disconnection events show a host, controller, or headphone connection-policy loop. They do not show normal stream suspension.
+
+Useful failure boundaries:
+- AVDTP Close or Abort after Pause shows escalation beyond suspension.
+- L2CAP teardown without AVDTP Close points to a profile or host connection manager.
+- HCI reason `0x16` identifies local-host termination.
+- HCI reason `0x13` identifies remote-device termination.
+- LE ASE Release before ACL loss suggests intentional stream release.
+- LE ACL loss before ASE Release makes ASCS cleanup a result of link loss.
+
+Capture requirement:
+Record the tablet and laptop separately. Label each peer address and ACL handle. Merge both timelines by timestamp after the capture.
+
+Validation commands and results:
+- `python3 -m unittest discover -s code/tests -v`: six tests passed.
+- `python3 -m py_compile ...`: all selected Python files compiled.
+- `python3 code/bt_harness.py --help`: the CLI started and listed all commands.
+- `file specs/*/specification.pdf`: all 18 specification files were valid PDFs.
+- Simplified English linter: all five new research notes scored less than one violation per 100 words.
+
+Assistant validation update:
+"Validation is clean: all 18 specification files are real PDFs, the harness compiles, its CLI starts, and all six tests pass. The Simplified English check is also below its target for every new research note."
+
+Assistant final response:
+"Repository organization and specification research are complete.
+
+- Harness and platform support: code/
+- Official specification set: specs/README.md
+- Protocol notes: .temp/README.md
+- Capture checklist: .temp/capture-analysis-checklist.md
+- Existing captures: logs/
+- Future state-machine models: model/
+
+I downloaded and validated 18 official Bluetooth SIG PDFs. These cover Classic Audio, multiprofile behavior, HFP, and the LE Audio alternative. The set includes the official AVDTP 1.3 and AVCTP 1.4 specifications.
+
+The central finding is:
+
+A normal Classic pause uses AVRCP Pause followed by AVDTP Suspend. Suspend changes the stream from Streaming to Open. It does not require an ACL, A2DP-signaling, or AVRCP connection teardown.
+
+Therefore, repeated HCI disconnect and reconnect events indicate a connection-manager or firmware loop, not normal stream suspension. The notes identify the exact packets, state transitions, UUIDs, HCI reason codes, and Wireshark targets needed to locate that boundary.
+
+Validation completed:
+
+- Six harness tests pass.
+- All Python files compile.
+- All 18 specification files validate as PDFs.
+- All new research notes pass the Simplified English quality target."
+
+======================================================================
+3. Session-history request
+======================================================================
+
+User prompt:
+"write the session history (prompt, response, working etc) into ./session-history.log"
+
+Assistant working update:
+"I’ll create a chronological session record with the user-visible prompts, responses, decisions, file operations, research findings, and validation results. I’ll exclude private reasoning and credentials or sensitive tool internals."
+
+Assistant working update:
+"I’m using the Simplified English writing skill for the activity descriptions so the log remains concise and searchable. It affects wording only; prompts and quoted responses remain unchanged."
+
+Work action:
+Created `session-history.log` at the workspace root with the available session record.
+
+End of recorded session history.

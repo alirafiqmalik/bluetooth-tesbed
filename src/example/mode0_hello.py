@@ -13,6 +13,7 @@ from bth.scenarios.defaults import build_default_testbed
 
 
 async def main() -> None:
+    print(tempfile.TemporaryDirectory())
     with tempfile.TemporaryDirectory() as tmp:
         work_dir = Path(tmp)
         tb = await build_default_testbed(work_dir=work_dir)

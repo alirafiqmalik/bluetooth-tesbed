@@ -5,3 +5,12 @@
 {"transition": "VALIDATE -> PROVE", "note": "model/classic-audio-multipoint.lemmas.spthy: 7 lemmas authored and run via tamarin-prover 1.12.0 --prove; all verified; see proofs/verdicts.json"}
 {"transition": "PROVE -> CLASSIFY", "note": "evidence label E2 assigned; see proofs/verdicts.json"}
 {"transition": "CLASSIFY -> [stalled before NOVELTY/PRIOR-ART]", "note": "dual-source arbitration harness (required for 5 of 7 lemmas' lab mapping) not yet built -- see research_bot/gateway/capability-mapping.md"}
+{"timestamp": 1785788882.5885994, "from_state": "IDLE", "to_state": "MODEL-PLAN", "actor": "operator", "note": "snapshotted 3 corpus record(s)"}
+{"timestamp": 1785788882.712693, "from_state": "MODEL-PLAN", "to_state": "GATE1", "actor": "operator", "note": "model plan 'model-plan-001-classic-audio-multipoint' present, ready for Gate 1 review"}
+{"timestamp": 1785788882.7965708, "from_state": "GATE1", "to_state": "BUILD", "actor": "operator", "note": "gate1 approved by user (single-operator mode)"}
+{"timestamp": 1785788889.2019837, "from_state": "BUILD", "to_state": "VALIDATE", "actor": "operator", "note": "resolved and hashed 2 model file(s)"}
+{"timestamp": 1785788911.8618836, "from_state": "VALIDATE", "to_state": "PROVE", "actor": "operator", "note": "parsed 2 model file(s) cleanly"}
+{"timestamp": 1785789080.5234275, "from_state": "PROVE", "to_state": "CLASSIFY", "actor": "operator", "note": "7/7 lemma(s) verified (2 wellformedness warning(s) -- see proofs/verdicts.json)"}
+{"timestamp": 1785789080.5256882, "from_state": "CLASSIFY", "to_state": "NOVELTY-PRIOR-ART", "actor": "operator", "note": "classified 7 lemma(s)"}
+{"timestamp": 1785789080.529081, "from_state": "NOVELTY-PRIOR-ART", "to_state": "GATE2", "actor": "operator", "note": "0/3 corpus record(s) flagged for human prior-art review"}
+{"timestamp": 1785789080.5293255, "from_state": "GATE2", "to_state": "GATE2", "actor": "operator", "note": "HALTED: blocked: gate2 not approved -- run `pipeline.cli gate campaign-000-baseline gate2 approve` first"}

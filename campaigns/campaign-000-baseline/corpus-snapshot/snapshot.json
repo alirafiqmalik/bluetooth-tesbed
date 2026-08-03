@@ -1,0 +1,16 @@
+{
+  "corpus_refs": [
+    {
+      "attack_id": "attack-001-airoha-race-chain",
+      "sha256": "d38dbb0e6694fa95b4714b7964d3f76335f5822bf4d74eddedb247eed0d27bd4"
+    },
+    {
+      "attack_id": "attack-002-ctkd-key-overwrite",
+      "sha256": "0a0a8dbc1dee83b5daef71df12b200d98288ba5d94dfea2046cdf2ed61cd0afa"
+    },
+    {
+      "attack_id": "attack-003-badbluetooth-profile-trust",
+      "sha256": "9f19866335fafde05a2c46e9a93f385ff0a01887744387f1c2225e24b4d396e5"
+    }
+  ]
+}

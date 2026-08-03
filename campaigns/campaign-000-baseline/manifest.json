@@ -2,6 +2,8 @@
   "campaign_id": "campaign-000-baseline",
   "scope": "Classic Bluetooth Multipoint (BR/EDR) -- see research_bot/docs/adr/0003-scope-classic-multipoint-only.md",
   "status": "PROVE-complete, GATE1-implicitly-satisfied, NOVELTY-onward-not-started",
+  "state": "GATE2",
+  "_state_note": "state is the pipeline's canonical position (research_bot/orchestration/pipeline/); status above is the free-text legacy note from before the pipeline existed and is not read by code. Starting back at IDLE re-runs and re-verifies the already-claimed formal work through the pipeline rather than assuming it.",
   "gates": {
     "gate1": {
       "approved": true,
@@ -24,6 +26,20 @@
     "dbus_next": ">=0.2.3"
   },
   "model_ref": "model-plan-001-classic-audio-multipoint",
-  "corpus_refs": ["attack-001-airoha-race-chain", "attack-002-ctkd-key-overwrite", "attack-003-badbluetooth-profile-trust"],
+  "model_files": [
+    {
+      "path": "model/classic-audio-multipoint.spthy",
+      "role": "protocol"
+    },
+    {
+      "path": "model/classic-audio-multipoint.lemmas.spthy",
+      "role": "lemmas"
+    }
+  ],
+  "corpus_refs": [
+    "attack-001-airoha-race-chain",
+    "attack-002-ctkd-key-overwrite",
+    "attack-003-badbluetooth-profile-trust"
+  ],
   "device_registry_ref": "research_bot/gateway/device-registry.json"
 }

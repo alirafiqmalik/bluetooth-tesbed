@@ -1,0 +1,14 @@
+{
+  "model_files": [
+    {
+      "path": "model/classic-audio-multipoint.spthy",
+      "role": "protocol",
+      "sha256": "9a12c7a51fc01f2b0997500e25ce06be8957e69a1efc709fdf0ec42c0732dac0"
+    },
+    {
+      "path": "model/classic-audio-multipoint.lemmas.spthy",
+      "role": "lemmas",
+      "sha256": "6474c651b974dc283ffabaafb63bfaeefe86042da51cb5de253d839708355dba"
+    }
+  ]
+}

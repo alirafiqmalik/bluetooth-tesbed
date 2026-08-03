@@ -1,20 +1,58 @@
 {
-  "tool": "tamarin-prover 1.12.0",
-  "mode": "native --prove, batched run",
-  "total_runtime_seconds": 166.5,
+  "model_file": "model/classic-audio-multipoint.lemmas.spthy",
   "lemmas": [
-    {"name": "sanity_compliant_pause_suspend_stay_open_then_resume", "verdict": "verified", "steps": 14},
-    {"name": "sanity_cross_source_reactivation_reachable", "verdict": "verified", "steps": 7},
-    {"name": "symptom_acl_teardown_without_avdtp_close", "verdict": "verified", "steps": 7},
-    {"name": "symptom_repeated_disconnect_reconnect_cycles", "verdict": "verified", "steps": 9},
-    {"name": "consistency_both_sources_streaming_unordered", "verdict": "verified", "steps": 8},
-    {"name": "consistency_session_mixup_naive", "verdict": "verified", "steps": 7},
-    {"name": "consistency_session_mixup_no_legitimate_session", "verdict": "verified", "steps": 8}
+    {
+      "lemma": "sanity_compliant_pause_suspend_stay_open_then_resume",
+      "kind": "exists-trace",
+      "verdict": "verified",
+      "verified": true,
+      "steps": 14
+    },
+    {
+      "lemma": "sanity_cross_source_reactivation_reachable",
+      "kind": "exists-trace",
+      "verdict": "verified",
+      "verified": true,
+      "steps": 7
+    },
+    {
+      "lemma": "symptom_acl_teardown_without_avdtp_close",
+      "kind": "exists-trace",
+      "verdict": "verified",
+      "verified": true,
+      "steps": 7
+    },
+    {
+      "lemma": "symptom_repeated_disconnect_reconnect_cycles",
+      "kind": "exists-trace",
+      "verdict": "verified",
+      "verified": true,
+      "steps": 9
+    },
+    {
+      "lemma": "consistency_both_sources_streaming_unordered",
+      "kind": "exists-trace",
+      "verdict": "verified",
+      "verified": true,
+      "steps": 8
+    },
+    {
+      "lemma": "consistency_session_mixup_naive",
+      "kind": "exists-trace",
+      "verdict": "verified",
+      "verified": true,
+      "steps": 7
+    },
+    {
+      "lemma": "consistency_session_mixup_no_legitimate_session",
+      "kind": "exists-trace",
+      "verdict": "verified",
+      "verified": true,
+      "steps": 8
+    }
   ],
-  "caveats": [
-    "3 wellformedness checks failed (lock/unlock pairing under nested choice) -- Tamarin's own message: 'analysis results might be wrong'. Not resolved by restructuring, per the instruction not to simplify the model to force a clean tool run. Recorded in the model file header.",
-    "ProVerif backend: translation succeeds but the generated .pv file does not parse in the installed ProVerif 2.05 (hyphenated tag identifiers, and an [assumeCell] state-channel annotation the installed version rejects). Classified unsupported-under-profile, not a property result.",
-    "tamarin-troop.py wrapper run: reported 'unknown' for all 7 lemmas on both backends, but this is an artifact of its hardcoded 5-second per-heuristic JOB_TIMEOUT, not a real analysis result -- the native tamarin-prover --prove run above is authoritative."
-  ],
-  "evidence_label": "E2 (formal candidate under explicit model assumptions) -- not yet E3 (no independent cross-check by a second reviewer/tool beyond the caveated ProVerif attempt), not E4/E5/E6 (no lab observation yet)"
+  "warnings": [
+    "WARNING: the following wellformedness checks failed!",
+    "WARNING: 3 wellformedness check failed!"
+  ]
 }

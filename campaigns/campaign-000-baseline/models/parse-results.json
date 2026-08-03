@@ -1,0 +1,16 @@
+{
+  "results": [
+    {
+      "path": "model/classic-audio-multipoint.spthy",
+      "ok": true,
+      "returncode": 0,
+      "stderr_tail": "[Theory ClassicAudioMultipoint] Theory loaded\n"
+    },
+    {
+      "path": "model/classic-audio-multipoint.lemmas.spthy",
+      "ok": true,
+      "returncode": 0,
+      "stderr_tail": "[Theory ClassicAudioMultipoint] Theory loaded\n"
+    }
+  ]
+}

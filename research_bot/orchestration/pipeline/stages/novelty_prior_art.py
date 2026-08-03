@@ -31,17 +31,16 @@ class NoveltyPriorArtStage(Stage):
     name = "NOVELTY-PRIOR-ART"
 
     def run(self, campaign: Campaign) -> StageResult:
-        snapshot_path = campaign.dir_for("RECON-CORPUS") / "snapshot.json"
-        verdicts_path = campaign.dir_for("PROVE") / "verdicts.json"
-        if not snapshot_path.exists() or not verdicts_path.exists():
+        if not (campaign.dir_for("RECON-CORPUS") / "snapshot.json").exists() \
+                or not (campaign.dir_for("PROVE") / "verdicts.json").exists():
             return StageResult(False, None, "missing corpus-snapshot/snapshot.json or proofs/verdicts.json")
 
         lemma_tokens = set()
-        for lemma in json.loads(verdicts_path.read_text())["lemmas"]:
+        for lemma in campaign.read_json("PROVE", "verdicts.json")["lemmas"]:
             lemma_tokens |= tokenize(lemma["lemma"].replace("_", " "))
 
         matches = []
-        for ref in json.loads(snapshot_path.read_text())["corpus_refs"]:
+        for ref in campaign.read_json("RECON-CORPUS", "snapshot.json")["corpus_refs"]:
             record = json.loads((CORPUS_DIR / f"{ref['attack_id']}.json").read_text())
             corpus_text = " ".join([
                 record.get("root_cause_class", ""),

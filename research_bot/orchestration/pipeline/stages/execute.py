@@ -8,7 +8,6 @@ from "don't touch hardware unless clearly told to").
 from __future__ import annotations
 
 import asyncio
-import json
 import time
 
 from ..campaign import Campaign
@@ -20,10 +19,9 @@ class ExecuteStage(Stage):
     name = "EXECUTE"
 
     def run(self, campaign: Campaign) -> StageResult:
-        decision_path = campaign.dir_for("TEST-GATEWAY") / "gateway-decision.json"
-        if not decision_path.exists():
+        if not (campaign.dir_for("TEST-GATEWAY") / "gateway-decision.json").exists():
             return StageResult(False, None, "no tests/gateway-decision.json -- run TEST-GATEWAY first")
-        decision = json.loads(decision_path.read_text())
+        decision = campaign.read_json("TEST-GATEWAY", "gateway-decision.json")
         if decision["rejections"]:
             return StageResult(False, None, "TEST-GATEWAY rejected this plan -- cannot execute")
 

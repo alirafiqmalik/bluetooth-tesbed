@@ -52,6 +52,12 @@ class Campaign:
         return self._manifest.get("state", "IDLE")
 
     @property
+    def pending_stage(self) -> str:
+        """Which stage has not run yet. IDLE and FEEDBACK both have no stage of their own --
+        they resolve to RECON-CORPUS, closing design §11's IDLE -> ... -> FEEDBACK -> IDLE loop."""
+        return "RECON-CORPUS" if self.state in ("IDLE", "FEEDBACK") else self.state
+
+    @property
     def manifest(self) -> dict:
         return self._manifest
 
@@ -75,6 +81,14 @@ class Campaign:
             return  # re-entry with no state change is a no-op, per state-machine-v1.md
         self._manifest["state"] = to_state
         self.save()
+        self._append_audit(from_state, to_state, actor, note)
+
+    def record_halt(self, state: str, actor: str, note: str) -> None:
+        """A gate/gateway refusal or a hard failure: no state change, but still worth a durable
+        audit trail entry (distinct from transition(), which only fires on an actual state change)."""
+        self._append_audit(state, state, actor, f"HALTED: {note}")
+
+    def _append_audit(self, from_state: str, to_state: str, actor: str, note: str) -> None:
         self.audit_path.parent.mkdir(parents=True, exist_ok=True)
         entry = {
             "timestamp": time.time(),
@@ -86,21 +100,10 @@ class Campaign:
         with open(self.audit_path, "a") as f:
             f.write(json.dumps(entry) + "\n")
 
-    def record_halt(self, state: str, actor: str, note: str) -> None:
-        """A gate/gateway refusal or a hard failure: no state change, but still worth a durable
-        audit trail entry (distinct from transition(), which only fires on an actual state change)."""
-        self.audit_path.parent.mkdir(parents=True, exist_ok=True)
-        entry = {
-            "timestamp": time.time(),
-            "from_state": state,
-            "to_state": state,
-            "actor": actor,
-            "note": f"HALTED: {note}",
-        }
-        with open(self.audit_path, "a") as f:
-            f.write(json.dumps(entry) + "\n")
-
     def write_json(self, state: str, filename: str, data: dict) -> Path:
         path = self.dir_for(state) / filename
         path.write_text(json.dumps(data, indent=2) + "\n")
         return path
+
+    def read_json(self, state: str, filename: str) -> dict:
+        return json.loads((self.dir_for(state) / filename).read_text())

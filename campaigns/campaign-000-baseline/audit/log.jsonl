@@ -14,3 +14,4 @@
 {"timestamp": 1785789080.5256882, "from_state": "CLASSIFY", "to_state": "NOVELTY-PRIOR-ART", "actor": "operator", "note": "classified 7 lemma(s)"}
 {"timestamp": 1785789080.529081, "from_state": "NOVELTY-PRIOR-ART", "to_state": "GATE2", "actor": "operator", "note": "0/3 corpus record(s) flagged for human prior-art review"}
 {"timestamp": 1785789080.5293255, "from_state": "GATE2", "to_state": "GATE2", "actor": "operator", "note": "HALTED: blocked: gate2 not approved -- run `pipeline.cli gate campaign-000-baseline gate2 approve` first"}
+{"timestamp": 1785789517.6575894, "from_state": "GATE2", "to_state": "GATE2", "actor": "operator", "note": "HALTED: blocked: gate2 not approved -- run `pipeline.cli gate campaign-000-baseline gate2 approve` first"}

@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import subprocess
 
-from ..campaign import Campaign, REPO_ROOT
+from ..campaign import Campaign
 from ..stage_base import Stage, StageResult
+from ..tamarin import model_path, run_tamarin
 
 TAMARIN_TIMEOUT_S = 120
 
@@ -25,12 +26,8 @@ class ValidateStage(Stage):
 
         results = []
         for entry in model_files:
-            path = REPO_ROOT / entry["path"]
             try:
-                proc = subprocess.run(
-                    ["tamarin-prover", "--parse-only", str(path)],
-                    capture_output=True, text=True, timeout=TAMARIN_TIMEOUT_S, cwd=REPO_ROOT,
-                )
+                proc = run_tamarin(["--parse-only", str(model_path(entry))], TAMARIN_TIMEOUT_S)
             except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
                 return StageResult(False, None, f"tamarin-prover --parse-only failed on {entry['path']}: {exc}")
 

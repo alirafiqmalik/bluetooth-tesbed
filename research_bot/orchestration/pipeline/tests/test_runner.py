@@ -2,19 +2,19 @@ import unittest
 from unittest import mock
 
 from .. import runner as runner_module
-from ..runner import PipelineRunner, pending_stage_name
+from ..runner import PipelineRunner
 from ..stage_base import Stage, StageResult
 from .testutil import TempCampaignMixin, make_campaign
 
 
-class PendingStageNameTest(unittest.TestCase):
+class CampaignPendingStageTest(TempCampaignMixin, unittest.TestCase):
     def test_idle_and_feedback_both_resolve_to_recon_corpus(self):
-        self.assertEqual(pending_stage_name("IDLE"), "RECON-CORPUS")
-        self.assertEqual(pending_stage_name("FEEDBACK"), "RECON-CORPUS")
+        self.assertEqual(make_campaign(self.tmp_path, {"state": "IDLE"}).pending_stage, "RECON-CORPUS")
+        self.assertEqual(make_campaign(self.tmp_path, {"state": "FEEDBACK"}).pending_stage, "RECON-CORPUS")
 
     def test_any_other_state_is_its_own_pending_stage(self):
-        self.assertEqual(pending_stage_name("BUILD"), "BUILD")
-        self.assertEqual(pending_stage_name("GATE1"), "GATE1")
+        self.assertEqual(make_campaign(self.tmp_path, {"state": "BUILD"}).pending_stage, "BUILD")
+        self.assertEqual(make_campaign(self.tmp_path, {"state": "GATE1"}).pending_stage, "GATE1")
 
 
 class _AdvanceStage(Stage):

@@ -22,8 +22,10 @@ MINIMAL_MANIFEST = {
 
 
 def make_campaign(tmp_path: Path, manifest_overrides: dict | None = None) -> Campaign:
+    """Safe to call more than once against the same tmp_path -- each call (re)writes the
+    manifest at the same root, for tests that just want a fresh Campaign view of a new state."""
     root = tmp_path / "campaign-test"
-    (root / "audit").mkdir(parents=True)
+    (root / "audit").mkdir(parents=True, exist_ok=True)
     manifest = {**MINIMAL_MANIFEST, **(manifest_overrides or {})}
     (root / "manifest.json").write_text(json.dumps(manifest))
     return Campaign(root)

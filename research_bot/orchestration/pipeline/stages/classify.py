@@ -32,10 +32,9 @@ class ClassifyStage(Stage):
     name = "CLASSIFY"
 
     def run(self, campaign: Campaign) -> StageResult:
-        verdicts_path = campaign.dir_for("PROVE") / "verdicts.json"
-        if not verdicts_path.exists():
+        if not (campaign.dir_for("PROVE") / "verdicts.json").exists():
             return StageResult(False, None, "no proofs/verdicts.json -- run PROVE first")
-        verdicts = json.loads(verdicts_path.read_text())
+        verdicts = campaign.read_json("PROVE", "verdicts.json")
         lab_map = json.loads(LAB_STATUS_PATH.read_text())["lemmas"]
 
         classified = []

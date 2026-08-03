@@ -10,8 +10,9 @@ from __future__ import annotations
 import re
 import subprocess
 
-from ..campaign import Campaign, REPO_ROOT
+from ..campaign import Campaign
 from ..stage_base import Stage, StageResult
+from ..tamarin import model_path, run_tamarin
 
 TAMARIN_TIMEOUT_S = 1800
 VERDICT_RE = re.compile(r"^\s*(\S+) \((exists-trace|all-traces)\): (.+?)\s*(?:\((\d+) steps\))?\s*$")
@@ -44,12 +45,8 @@ class ProveStage(Stage):
         if lemmas_entry is None:
             return StageResult(False, None, "manifest has no model_files entry with role=lemmas")
 
-        path = REPO_ROOT / lemmas_entry["path"]
         try:
-            proc = subprocess.run(
-                ["tamarin-prover", "--quiet", "--prove", str(path)],
-                capture_output=True, text=True, timeout=TAMARIN_TIMEOUT_S, cwd=REPO_ROOT,
-            )
+            proc = run_tamarin(["--quiet", "--prove", str(model_path(lemmas_entry))], TAMARIN_TIMEOUT_S)
         except subprocess.TimeoutExpired:
             return StageResult(False, None, f"tamarin-prover timed out after {TAMARIN_TIMEOUT_S}s -- inconclusive, not a verdict")
 

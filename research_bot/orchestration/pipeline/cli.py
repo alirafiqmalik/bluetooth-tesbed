@@ -14,7 +14,7 @@ import argparse
 import sys
 
 from .campaign import Campaign
-from .runner import STATE_SEQUENCE, PipelineRunner, pending_stage_name
+from .runner import STATE_SEQUENCE, PipelineRunner
 
 
 def cmd_status(args: argparse.Namespace) -> int:
@@ -28,7 +28,7 @@ def cmd_status(args: argparse.Namespace) -> int:
 
 def cmd_step(args: argparse.Namespace) -> int:
     campaign = Campaign.load(args.campaign_id)
-    ran = pending_stage_name(campaign.state)
+    ran = campaign.pending_stage
     result = PipelineRunner().step(campaign)
     print(f"[{ran}] {result.note} -- now pending: {campaign.state}")
     return 0 if result.ok else 1

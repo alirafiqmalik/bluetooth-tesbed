@@ -27,15 +27,20 @@ or `not-lab-observable`; do not substitute a stronger real-world capability."
 
 ## Required build item: dual-source arbitration harness
 
-Not yet built. Extends `code/linux/harness/` to orchestrate **two simultaneous sources**
+**In progress.** Extends `code/linux/harness/` to orchestrate **two simultaneous sources**
 (laptop + Pixel) connected to one sink (a registered headphone target), with two pause-trigger
 modes (see `design_plan/CONTEXT.md` "Pause Trigger Mode"):
 
+- `real-media` (Linux side: **built and D-Bus-layer validated**, `media_source.py` +
+  `multipoint_probe.py`): real audio playback (self-contained synthetic tone, no file
+  dependency) + a real MPRIS-bridged AVRCP pause via BlueZ's `mpris-proxy`. Not yet validated
+  against real connected hardware -- see `code/linux/harness/README.md`. Pixel-side mechanism
+  is still an open to-do; the Pixel plays the second-source role passively for now.
 - `direct-avdtp`: issue AVDTP Suspend directly via BlueZ's media/transport D-Bus API on the
-  laptop side. Pixel-side direct-AVDTP triggering is not yet designed.
-- `real-media`: real audio playback + real OS media-session pause (Linux: MPRIS/`playerctl`
-  over D-Bus). Pixel-side mechanism is an open to-do (see `design_plan/CONTEXT.md`).
+  laptop side. Not yet designed on either host -- deferred behind `real-media`, since
+  `mpris-proxy` turned out to be the natural, already-shipped mechanism for the real path.
 
 Both hosts need simultaneous `btmon`(Linux)/`btsnoop`(Android) capture, correlated by wall-clock
 timestamp, matching the original `.temp/capture-analysis-checklist.md` guidance written before
-any of this tooling existed.
+any of this tooling existed. `multipoint_probe.py trigger` already logs the exact wall-clock
+timestamp of each pause/resume for this correlation.

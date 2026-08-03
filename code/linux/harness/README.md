@@ -113,6 +113,41 @@ cross-checked by hand against the raw btmon text before being trusted:
   than negotiating, which the parser correctly represents as an
   incomplete/failed exchange rather than guessing at a result.
 
+### `media_source.py` + `multipoint_probe.py` -- real-media pause trigger (dual-source build, Linux side)
+
+Part of the dual-source multipoint arbitration harness required by
+`research_bot/gateway/capability-mapping.md`. `media_source.py` plays a real, self-contained
+audio signal (a synthetic 440Hz tone via mpv's `lavfi` demuxer -- no audio-file dependency) and
+exposes a minimal `org.mpris.MediaPlayer2.Player` D-Bus service backed by mpv's JSON IPC socket,
+so BlueZ's own `mpris-proxy` tool (ships with BlueZ, already present at `/usr/bin/mpris-proxy`)
+has something real to bridge into `org.bluez.MediaPlayer1` -- i.e. a real AVRCP-Target-side
+playback-status report, not just PCM data starting/stopping. `multipoint_probe.py` connects to
+an already-paired target (bringing up the A2DP profile and the PipeWire/WirePlumber audio-sink
+node), and its `trigger` command calls the MPRIS service's actual `Pause()`/`Play()` **D-Bus
+methods** -- not mpv's IPC socket directly -- because only those emit the `PropertiesChanged`
+signal `mpris-proxy` listens for. An earlier draft of `trigger` called mpv's IPC directly and
+would have silently never reached AVRCP at all; caught and fixed before any live test.
+
+**Validated so far** (D-Bus/MPRIS layer only, no BT hardware connected during this test): the
+MPRIS service comes up cleanly with a full property set, `trigger pause`/`trigger resume` calls
+correctly flip `PlaybackStatus` between `Playing`/`Paused` with each wall-clock timestamp
+logged. **Not yet validated**: the actual `mpris-proxy` bridge to a real connected headphone
+target, and the resulting AVDTP-level consequence over the air -- blocked on a registered target
+(XM4, Buds2 Pro) being in range. This is the immediate next step once hardware is available.
+
+Usage:
+```
+python3 multipoint_probe.py connect AC:80:0A:2E:43:60   # bring up A2DP, select as audio sink
+python3 media_source.py serve --socket /tmp/mp.sock &   # start real audio + MPRIS service
+mpris-proxy &                                            # bridge MPRIS -> BlueZ AVRCP
+python3 multipoint_probe.py trigger pause                # the actual experiment trigger
+```
+
+**Pixel-side trigger mechanism is a known, deliberately deferred to-do** (see
+`design_plan/CONTEXT.md`) -- for now, the Pixel plays the "second source" role passively
+(connected and playing via its own normal UI), while this Linux-side trigger is the one under
+test.
+
 ## What this harness cannot do
 
 Same hardware ceiling established earlier in this research: no raw

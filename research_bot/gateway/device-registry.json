@@ -33,9 +33,9 @@
       "role": "target",
       "device": "Samsung Galaxy Buds2 Pro",
       "transports": ["BR/EDR", "LE"],
-      "owner_authorization": "mentioned-not-explicitly-confirmed",
-      "registered": false,
-      "notes": "Mentioned as available mid-session; ownership/authorization was never explicitly confirmed the way the other three were. Treat as NOT registered until confirmed -- do not lab-test."
+      "owner_authorization": "user-confirmed",
+      "registered": true,
+      "notes": "Confirmed as available/authorized hardware for implementation work. Not yet probed with the single-device pairing harness -- transport support (BR/EDR-only vs dual-mode) not yet empirically confirmed the way XM4's was."
     },
     {
       "device_registry_id": "host-pixel-7a",

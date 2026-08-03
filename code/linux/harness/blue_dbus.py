@@ -31,7 +31,10 @@ PROPERTIES_IFACE = "org.freedesktop.DBus.Properties"
 
 
 async def get_bus() -> MessageBus:
-    return await MessageBus(bus_type=BusType.SYSTEM).connect()
+    # negotiate_unix_fd=True is required for org.bluez.MediaTransport1.Acquire()'s 'h' (fd)
+    # return type to resolve to a real file descriptor rather than failing/returning None --
+    # harmless to negotiate even for callers that never pass/receive fds.
+    return await MessageBus(bus_type=BusType.SYSTEM, negotiate_unix_fd=True).connect()
 
 
 async def get_managed_objects(bus: MessageBus) -> dict:

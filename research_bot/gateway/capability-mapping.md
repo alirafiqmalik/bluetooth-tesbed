@@ -27,20 +27,29 @@ or `not-lab-observable`; do not substitute a stronger real-world capability."
 
 ## Required build item: dual-source arbitration harness
 
-**In progress.** Extends `code/linux/harness/` to orchestrate **two simultaneous sources**
-(laptop + Pixel) connected to one sink (a registered headphone target), with two pause-trigger
+**Linux side built and validated against real hardware (Sony WH-1000XM4)**, both pause-trigger
 modes (see `design_plan/CONTEXT.md` "Pause Trigger Mode"):
 
-- `real-media` (Linux side: **built and D-Bus-layer validated**, `media_source.py` +
-  `multipoint_probe.py`): real audio playback (self-contained synthetic tone, no file
-  dependency) + a real MPRIS-bridged AVRCP pause via BlueZ's `mpris-proxy`. Not yet validated
-  against real connected hardware -- see `code/linux/harness/README.md`. Pixel-side mechanism
-  is still an open to-do; the Pixel plays the second-source role passively for now.
-- `direct-avdtp`: issue AVDTP Suspend directly via BlueZ's media/transport D-Bus API on the
-  laptop side. Not yet designed on either host -- deferred behind `real-media`, since
-  `mpris-proxy` turned out to be the natural, already-shipped mechanism for the real path.
+- `direct-avdtp` (`code/linux/harness/a2dp_source.py`): a from-scratch A2DP SOURCE role
+  registered directly against `org.bluez.Media1`/`MediaEndpoint1`/`MediaTransport1` -- built to
+  bypass this machine's PipeWire/WirePlumber entirely (its only display seat was owned by a
+  different login session, so the normal desktop audio stack never got offered BT audio
+  routing; see the ADRs and git history for the full diagnosis chain: seat/session split ->
+  competing WirePlumber instance winning AVDTP negotiation over our endpoint -> a
+  dbus_next exact-signature-match bug that made `SetConfiguration` register as `"oay"` when the
+  real bluetoothd 5.87 runtime actually calls it with the newer dict-based `"a{sv}"` shape).
+  Real SBC encoding via ffmpeg's native encoder, RTP + A2DP media-packet-header framing,
+  empirically-measured frame length. **`--pause-after N` triggers a real `MediaTransport1.
+  Release()`, confirmed via live capture to produce an actual `AVDTP: Suspend (0x09) Command /
+  Response Accept` on the wire** -- not simulated, the genuine wire event the model's lemmas
+  are about.
+- `real-media` (`media_source.py` + `multipoint_probe.py`): real audio playback + a real
+  MPRIS-bridged AVRCP pause via BlueZ's `mpris-proxy`. Validated at the D-Bus/MPRIS layer;
+  not yet re-validated against real hardware after the PipeWire-bypass work above (that work
+  targeted `direct-avdtp` specifically, since it doesn't depend on PipeWire at all).
 
-Both hosts need simultaneous `btmon`(Linux)/`btsnoop`(Android) capture, correlated by wall-clock
-timestamp, matching the original `.temp/capture-analysis-checklist.md` guidance written before
-any of this tooling existed. `multipoint_probe.py trigger` already logs the exact wall-clock
-timestamp of each pause/resume for this correlation.
+Pixel-side triggering (either mode) remains an open to-do -- the Pixel plays the second-source
+role passively for now (connected and streaming via its own normal UI). Both hosts need
+simultaneous `btmon`(Linux)/`btsnoop`(Android) capture, correlated by wall-clock timestamp,
+matching the original `.temp/capture-analysis-checklist.md` guidance. Both Linux-side trigger
+paths already log the exact wall-clock timestamp of each action for this correlation.

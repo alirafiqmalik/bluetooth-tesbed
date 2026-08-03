@@ -148,6 +148,44 @@ python3 multipoint_probe.py trigger pause                # the actual experiment
 (connected and playing via its own normal UI), while this Linux-side trigger is the one under
 test.
 
+### `a2dp_source.py` -- direct-avdtp pause trigger (dual-source build, Linux side)
+
+The other pause-trigger mode, and the one that ended up fully validated against real hardware
+(Sony WH-1000XM4). Built after discovering this machine's PipeWire/WirePlumber never gets
+offered Bluetooth audio routing at all (its only display seat is owned by a different login
+session -- see `design_plan/docs/adr/` and the capability-mapping doc for the full diagnosis
+chain), so it registers a real A2DP SOURCE endpoint directly against BlueZ's `org.bluez.Media1`/
+`MediaEndpoint1`/`MediaTransport1`, bypassing the desktop audio stack entirely: real SBC encoding
+via ffmpeg's native encoder, RTP + A2DP media-packet-header framing, and empirically-measured
+SBC frame length (measured from the live encoder output rather than computed from the frame-size
+formula by hand, since a hand-derived check didn't reconcile cleanly against this ffmpeg build's
+actual output).
+
+Two real bugs were found and fixed while getting this working, both worth knowing if this code
+is touched again:
+- **A competing endpoint registration**: bluetoothd was negotiating AVDTP successfully but
+  against a *different* already-registered `MediaEndpoint1` from another session's WirePlumber
+  instance (traced by D-Bus sender to its PID) -- not ours. That session's WirePlumber had to be
+  stopped for our endpoint to be selected at all.
+- **A dbus_next signature mismatch**: `SetConfiguration` was registered with signature `"oay"`
+  (object + raw byte array), matching bluez's own `test/example-endpoint` reference script --
+  but this installed bluetoothd (5.87) actually calls it with the newer dict-based `"a{sv}"`
+  shape from `org.bluez.MediaEndpoint.rst`. dbus_next's message dispatch matches on the *exact*
+  (interface, member, signature) triple, so the mismatch surfaced as bluetoothd logging
+  `"Endpoint replied with an error: org.freedesktop.DBus.Error.UnknownMethod"` -- which reads
+  like a missing method, not a signature mismatch, and was diagnosed by checking dbus_next's own
+  message-bus source for where it generates that exact error string.
+
+```
+python3 a2dp_source.py serve AC:80:0A:2E:43:60 --duration 60
+python3 a2dp_source.py serve AC:80:0A:2E:43:60 --duration 60 --pause-after 8   # the experiment trigger
+```
+
+`--pause-after N` streams for N seconds then calls `MediaTransport1.Release()`, which is
+confirmed (via live capture) to produce a real `AVDTP: Suspend (0x09) Command / Response
+Accept` on the wire -- the actual protocol event the model's lemmas are about, not a simulation
+of it.
+
 ## What this harness cannot do
 
 Same hardware ceiling established earlier in this research: no raw

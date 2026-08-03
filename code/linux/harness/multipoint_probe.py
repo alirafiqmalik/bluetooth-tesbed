@@ -43,6 +43,14 @@ from media_source import MPRIS_BUS_NAME, MPRIS_PLAYER_IFACE
 async def connect(address: str, adapter_name: str = "hci0") -> None:
     """Connect (not just pair) to an already-bonded target, so its A2DP/AVRCP profiles come up
     and PipeWire/WirePlumber exposes it as a routable audio sink."""
+    import daily_use_lock
+
+    if daily_use_lock.is_locked(address):
+        raise SystemExit(
+            f"{address} is daily-use-locked (see daily_use_lock.py) -- refusing to connect. "
+            f"Run: python3 daily_use_lock.py unlock {address}"
+        )
+
     bus = await blue_dbus.get_bus()
     device_path = await blue_dbus.find_device_path(bus, address, adapter_name)
     if device_path is None:

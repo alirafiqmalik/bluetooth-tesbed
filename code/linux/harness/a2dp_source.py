@@ -233,6 +233,14 @@ async def serve(
     pause_after: int | None = None,
     observe_after: int = 0,
 ) -> None:
+    import daily_use_lock
+
+    if daily_use_lock.is_locked(address):
+        raise SystemExit(
+            f"{address} is daily-use-locked (see daily_use_lock.py) -- refusing to connect. "
+            f"Run: python3 daily_use_lock.py unlock {address}"
+        )
+
     bus = await blue_dbus.get_bus()
 
     endpoint = EndpointInterface()

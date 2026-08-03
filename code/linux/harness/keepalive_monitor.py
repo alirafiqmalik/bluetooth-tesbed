@@ -19,6 +19,8 @@ Usage:
 """
 from __future__ import annotations
 
+import daily_use_lock
+
 import argparse
 import json
 import subprocess
@@ -86,6 +88,10 @@ def main() -> int:
 
     with open(args.log, "a", buffering=1) as logf:
         while args.max_cycles == 0 or cycle < args.max_cycles:
+            if daily_use_lock.is_locked(args.address):
+                print(f"{args.address} is daily-use-locked -- skipping cycle, sleeping", file=sys.stderr)
+                time.sleep(max(args.gap, 10))
+                continue
             cycle += 1
             start = time.time()
             logf.write(json.dumps({"cycle": cycle, "event": "cycle_start", "wall_clock": start}) + "\n")

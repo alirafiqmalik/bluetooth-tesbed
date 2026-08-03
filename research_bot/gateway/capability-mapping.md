@@ -55,8 +55,26 @@ matching the original `.temp/capture-analysis-checklist.md` guidance. Both Linux
 paths already log the exact wall-clock timestamp of each action for this correlation.
 
 `a2dp_source.py --observe-after` adds passive post-Suspend observation (stays connected,
-watches for an unprompted disconnect rather than forcing one) -- built and compile/logic-tested,
-not yet live-run: the XM4 auto-powered-off (see `code/linux/harness/README.md` "Known
-operational constraint") before this specific run could complete. Ready to run the moment it's
-back on; this is the direct single-source precursor to the full two-source arbitration
-experiment, and already exercises the real Suspend event the reported bug is about.
+watches for an unprompted disconnect rather than forcing one). **Live-run against the real
+XM4 via `keepalive_monitor.py`** (see below): **6/6 cycles clean (`acl_survived_suspend`)** --
+a real Suspend, held for a 30s observation window, produced no unprompted disconnect in any
+trial. This is a real single-source baseline result, not yet the two-source arbitration test:
+it confirms the compliant path (matching `sanity_compliant_pause_suspend_stay_open_then_resume`)
+is what actually happens with only one source connected. It does not yet test the arbitration
+lemmas, which need a genuine second source -- still the Pixel-side to-do.
+
+### `keepalive_monitor.py` -- continuous keep-alive + live monitor
+
+Repeatedly runs `a2dp_source.py serve ... --pause-after ... --observe-after ...` cycles
+indefinitely against a registered target, both preventing the XM4's idle auto-power-off (real
+activity keeps it from timing out) and producing a continuous, structured JSONL log of every
+cycle's outcome -- each cycle *is* a live trial of the single-source precursor experiment, so
+this produces an accumulating dataset rather than one-off tests. Flags a cycle as
+`UNPROMPTED_DISCONNECT_OBSERVED` (the reported-bug-matching signal) the moment one actually
+occurs.
+
+```
+python3 keepalive_monitor.py AC:80:0A:2E:43:60 --log /tmp/xm4_monitor.jsonl \
+    --stream-seconds 45 --pause-after 15 --observe-after 30 --gap 3 &
+tail -f /tmp/xm4_monitor.jsonl   # watch live
+```

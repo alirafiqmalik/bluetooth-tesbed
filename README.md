@@ -7,9 +7,14 @@ This workspace records and analyzes Bluetooth audio switching failures.
 - `code/`: Capture and decoding tools.
 - `code/android/`: Android setup and btsnooz conversion.
 - `code/linux/`: Linux capture instructions.
+- `code/linux/harness/`: BlueZ D-Bus recon and pairing-security-probe harness (see its README).
 - `code/mac/`: macOS capture instructions.
 - `specs/`: Official Bluetooth SIG specifications, grouped by abbreviation.
-- `model/`: Future protocol and state-machine models.
+- `model/`: SAPIC+ protocol and state-machine models (Tamarin-verified), and the seed of the
+  research bot's model-fragment library.
+- `research_bot/`: Bluetooth formal-model security research bot — orchestration, corpus,
+  ModelPlan schemas, deterministic test gateway, campaign store. See `design_plan/`.
+- `design_plan/`: Design docs, domain glossary (`CONTEXT.md`), and ADRs for `research_bot/`.
 - `logs/`: Bugreports, HCI captures, and generated capture sessions.
 - `.temp/`: Working notes derived from the specifications.
 

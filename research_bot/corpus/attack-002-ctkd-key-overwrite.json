@@ -1,0 +1,28 @@
+{
+  "attack_id": "attack-002-ctkd-key-overwrite",
+  "external_ids": ["CVE-2022-20361", "related: CVE-2020-15802 (BLURtooth, already logged as a general finding, not multipoint-specific)"],
+  "protocol_area": "Cross-transport (BR/EDR + LE), Cross-Transport Key Derivation (CTKD)",
+  "spec_version_range": "not confirmed in sources reviewed",
+  "root_cause_class": "key-binding/identity-binding failure across transports",
+  "formalizability": "direct",
+  "security_properties": ["secrecy", "key-binding/agreement across transports"],
+  "adversary_capabilities": [
+    "can pair with the target over one transport (the transport it does not already hold a bond on)",
+    "can cause CTKD to overwrite or downgrade the key on the OTHER transport as a side effect"
+  ],
+  "minimal_trace": "attacker pairs with target over transport X (e.g. LE) -> CTKD derives/overwrites the key used on transport Y (e.g. BR/EDR) -> attacker or a downgraded key now applies to a bond the victim did not intend to affect",
+  "preconditions": ["target is a dual-mode (BR/EDR + LE) device implementing CTKD", "target accepts a new pairing attempt on at least one transport"],
+  "lab_observability": "partial",
+  "model_refs": [],
+  "validation_status": "literature-only",
+  "limitations": [
+    "CTKD is a Core Spec mechanism (direct formalizability), but this specific CVE's exact technical detail is not confirmed against a primary source in our research pass -- severity/CVSS not confirmed either",
+    "relevance to our specific registered targets (XM4 is BR/EDR-only per live capture, so CTKD does not apply to it at all; Tab S8+/S24+ are dual-mode and plausibly exposed, but not yet probed)",
+    "distinct from BLURtooth (CVE-2020-15802): that is the original, general-purpose finding already logged outside this multipoint-specific corpus; this is a second, later CTKD issue"
+  ],
+  "provenance": {
+    "retrieval_date": "2026-08 (per .temp/research-notes-cves.md)",
+    "source": ".temp/research-notes-cves.md",
+    "curator_review": "not yet expert-reviewed"
+  }
+}

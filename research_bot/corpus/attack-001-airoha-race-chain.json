@@ -1,0 +1,31 @@
+{
+  "attack_id": "attack-001-airoha-race-chain",
+  "external_ids": ["CVE-2025-20700", "CVE-2025-20701", "CVE-2025-20702"],
+  "protocol_area": "BR/EDR (profile/vendor-extension, multi-connection)",
+  "spec_version_range": "not spec-level -- vendor SDK (Airoha RACE debug protocol), affects Airoha AB156x/157x/158x/159x/AB1627 chipset families",
+  "root_cause_class": "missing-authentication + incorrect-authorization + connection-arbitration/trust-takeover, chained",
+  "formalizability": "partial",
+  "security_properties": ["authentication", "authorization", "agreement (which source is trusted/active)"],
+  "adversary_capabilities": [
+    "can initiate a new BLE GATT connection to the target headphones",
+    "can pair without user consent (CVE-2025-20701)",
+    "can read/write the device's memory map via RACE once connected (CVE-2025-20702)",
+    "can extract the BR/EDR link key from flash and impersonate the legitimate phone"
+  ],
+  "minimal_trace": "attacker connects as unauthenticated extra BLE peer -> exploits missing authorization to pair without consent -> abuses RACE protocol for arbitrary memory read -> extracts link key -> spoofs headphones' address to the victim's real phone using the extracted key -> original legitimate audio connection is displaced",
+  "preconditions": ["target headphones use an affected Airoha chipset/SDK version", "attacker within BLE range", "RACE debug protocol reachable over GATT"],
+  "lab_observability": "partial",
+  "model_refs": [],
+  "validation_status": "literature-only",
+  "limitations": [
+    "root cause is a vendor debug-protocol/authorization bug, not a Bluetooth Core Spec or MPS protocol-level flaw -- only the connection-displacement CONSEQUENCE is analogous to this workspace's arbitration-gap scenario, the MECHANISM is unrelated",
+    "not formally modeled in this workspace; our SAPIC+ model covers the arbitration-policy gap, not a vendor debug-protocol authentication bypass",
+    "no confirmation the Sony WH-1000XM4 (our registered target) uses an affected Airoha chipset -- unverified, do not assume applicability"
+  ],
+  "provenance": {
+    "retrieval_date": "2026-08 (per .temp/research-notes-cves.md)",
+    "source": ".temp/research-notes-cves.md, .temp/multipoint-external-device-threat-model.md",
+    "curator_review": "not yet expert-reviewed -- single-operator research note, see design_plan/CONTEXT.md Single-Operator Mode"
+  },
+  "relevance_note": "Most relevant found CVE for this workspace's scenario per research-notes-cves.md: 'a second, attacker-controlled Bluetooth connection can displace an existing legitimate audio connection' -- the same multi-connection surface as our headphones scenario, but via a debug-protocol exploit, not the arbitration-policy gap under investigation here."
+}

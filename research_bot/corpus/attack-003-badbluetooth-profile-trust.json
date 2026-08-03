@@ -1,0 +1,29 @@
+{
+  "attack_id": "attack-003-badbluetooth-profile-trust",
+  "external_ids": ["CVE-2020-35473 (ID caveat: NVD record under this number describes an unrelated RPA side-channel issue -- the CVE-to-finding mapping is unconfirmed against a primary source, see limitations)"],
+  "protocol_area": "BR/EDR, multi-profile trust management",
+  "spec_version_range": "Android 5.1-8.1 (as tested by the original researchers)",
+  "root_cause_class": "authorization/state-consistency error -- profile-level trust not re-checked on profile switch",
+  "formalizability": "direct",
+  "security_properties": ["authorization", "state consistency (per-profile trust scoping)"],
+  "adversary_capabilities": [
+    "is an already-paired peripheral (passed pairing-time trust check once)",
+    "can add or switch to a Bluetooth profile it was never authorized for",
+    "inherits trust automatically on the new profile, with no user notice"
+  ],
+  "minimal_trace": "peripheral pairs with victim, authorized for profile A -> peripheral later adds/switches to profile B -> Android's trust model does not re-check -> peripheral operates on profile B with inherited trust it was never granted",
+  "preconditions": ["victim is running an affected Android version", "peripheral has already completed pairing-time trust check once"],
+  "lab_observability": "partial",
+  "model_refs": [],
+  "validation_status": "literature-only",
+  "limitations": [
+    "the CVE ID itself is unconfirmed against a primary source (see external_ids) -- treat the finding as solid (peer-reviewed NDSS 2019 paper) but the numeric ID as unverified",
+    "directly analogous in SPIRIT to this workspace's MPS arbitration-policy gap (both are 'multiple things sharing one trust/state model without per-item scoping'), but the MECHANISM is Android's own per-profile trust cache, not the AVDTP/AVRCP arbitration state machine our SAPIC+ model covers",
+    "tested on Android 5.1-8.1 by the original researchers; not confirmed against the Pixel 7a's current Android version (Android 17) in this workspace"
+  ],
+  "provenance": {
+    "retrieval_date": "2026-08 (per .temp/research-notes-cves.md)",
+    "source": ".temp/research-notes-cves.md, original: Xu, Diao, et al., NDSS 2019 (\"BadBluetooth\")",
+    "curator_review": "not yet expert-reviewed"
+  }
+}

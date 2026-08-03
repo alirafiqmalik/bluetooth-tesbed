@@ -1,0 +1,29 @@
+{
+  "campaign_id": "campaign-000-baseline",
+  "scope": "Classic Bluetooth Multipoint (BR/EDR) -- see design_plan/docs/adr/0003-scope-classic-multipoint-only.md",
+  "status": "PROVE-complete, GATE1-implicitly-satisfied, NOVELTY-onward-not-started",
+  "gates": {
+    "gate1": {
+      "approved": true,
+      "approver": "user (single-operator mode)",
+      "note": "Implicit -- the model was reviewed and refined across the conversation this session, retroactively formalized as model-plan-001 rather than approved via a separate formal Gate-1 review step."
+    },
+    "gate2": {
+      "approved": false,
+      "note": "Not requested. No lab experiment mapped for any lemma yet -- the dual-source arbitration harness required for 5 of 7 lemmas does not exist yet. See research_bot/gateway/capability-mapping.md."
+    }
+  },
+  "budgets": {
+    "note": "No formal per-campaign attempt/time budget enforced yet -- single-operator, ad hoc session-based work. See research_bot/orchestration/state-machine-v1.md for why this is deferred."
+  },
+  "tool_pins": {
+    "ref": "design_plan/docs/adr/0004-toolchain-pinning.md",
+    "tamarin_prover": "1.12.0",
+    "maude": "3.3.1",
+    "proverif": "2.05 (confirmed incompatible with this model's generated translation)",
+    "dbus_next": ">=0.2.3"
+  },
+  "model_ref": "model-plan-001-classic-audio-multipoint",
+  "corpus_refs": ["attack-001-airoha-race-chain", "attack-002-ctkd-key-overwrite", "attack-003-badbluetooth-profile-trust"],
+  "device_registry_ref": "research_bot/gateway/device-registry.json"
+}

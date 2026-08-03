@@ -1,0 +1,65 @@
+{
+  "_comment": "Per design §9.1. registered=true devices are eligible for Gate-2 lab experiments. See design_plan/CONTEXT.md 'Registered Device' vs 'Validation-only device'.",
+  "devices": [
+    {
+      "device_registry_id": "target-sony-xm4",
+      "role": "target",
+      "device": "Sony WH-1000XM4",
+      "transports": ["BR/EDR"],
+      "owner_authorization": "user-confirmed",
+      "registered": true,
+      "notes": "BR/EDR only, no LE support (confirmed via live pairing capture, see research-notes.md). Already validated: association model Just Works, 128-bit key, unauthenticated P-192 link key."
+    },
+    {
+      "device_registry_id": "target-tab-s8-plus",
+      "role": "target",
+      "device": "Samsung Galaxy Tab S8+",
+      "transports": ["BR/EDR", "LE"],
+      "owner_authorization": "user-confirmed",
+      "registered": true,
+      "notes": "Not yet probed this session (not in range/pairing mode during available windows)."
+    },
+    {
+      "device_registry_id": "target-s24-plus",
+      "role": "target",
+      "device": "Samsung Galaxy S24+",
+      "transports": ["BR/EDR", "LE"],
+      "owner_authorization": "user-confirmed",
+      "registered": true,
+      "notes": "Not yet probed this session (not in range/pairing mode during available windows)."
+    },
+    {
+      "device_registry_id": "target-buds2-pro",
+      "role": "target",
+      "device": "Samsung Galaxy Buds2 Pro",
+      "transports": ["BR/EDR", "LE"],
+      "owner_authorization": "mentioned-not-explicitly-confirmed",
+      "registered": false,
+      "notes": "Mentioned as available mid-session; ownership/authorization was never explicitly confirmed the way the other three were. Treat as NOT registered until confirmed -- do not lab-test."
+    },
+    {
+      "device_registry_id": "host-pixel-7a",
+      "role": "harness-host",
+      "device": "Google Pixel 7a (rooted)",
+      "transports": ["BR/EDR", "LE"],
+      "owner_authorization": "user-owned-harness-host",
+      "registered": true,
+      "notes": "ADB-connected. btsnoop HCI logging enabled. Bluetooth chipset: Broadcom BCM4389 family (firmware file hpbtfw21.tlv). No confirmed InternalBlue support."
+    },
+    {
+      "device_registry_id": "host-linux-laptop",
+      "role": "harness-host",
+      "device": "Linux laptop (hostname lenovo-server), Intel AX201",
+      "transports": ["BR/EDR", "LE"],
+      "owner_authorization": "user-owned-harness-host",
+      "registered": true,
+      "notes": "BlueZ (system pkg + local build). tamarin-prover/maude toolchain also lives here, see ADR-0004. btintel driver; no InternalBlue support."
+    }
+  ],
+  "explicitly_excluded": [
+    {
+      "device": "Govee_H60B0_4175 (smart bulb)",
+      "reason": "Validation-only device (see design_plan/CONTEXT.md). Used once to prove the LE/SMP parser works. Not owned research equipment, not in scope for any finding, never to be targeted again under this registry."
+    }
+  ]
+}

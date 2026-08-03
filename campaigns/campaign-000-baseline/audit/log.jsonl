@@ -1,0 +1,7 @@
+{"transition": "IDLE -> RECON-CORPUS", "note": "CVE research (.temp/research-notes-cves.md, multipoint-external-device-threat-model.md) conducted via subagents"}
+{"transition": "RECON-CORPUS -> MODEL-PLAN", "note": "model/classic-audio-multipoint.spthy authored from spec text under .temp/spec-text/"}
+{"transition": "MODEL-PLAN -> GATE1", "note": "implicit -- reviewed and refined across conversation, no separate formal gate step; see model-plan-001"}
+{"transition": "GATE1 -> BUILD -> VALIDATE", "note": "macro-order parse bug found and fixed; tree-sitter and native tamarin-prover parse/translate/close clean"}
+{"transition": "VALIDATE -> PROVE", "note": "model/classic-audio-multipoint.lemmas.spthy: 7 lemmas authored and run via tamarin-prover 1.12.0 --prove; all verified; see proofs/verdicts.json"}
+{"transition": "PROVE -> CLASSIFY", "note": "evidence label E2 assigned; see proofs/verdicts.json"}
+{"transition": "CLASSIFY -> [stalled before NOVELTY/PRIOR-ART]", "note": "dual-source arbitration harness (required for 5 of 7 lemmas' lab mapping) not yet built -- see research_bot/gateway/capability-mapping.md"}

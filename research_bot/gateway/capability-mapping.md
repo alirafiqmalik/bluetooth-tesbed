@@ -53,3 +53,10 @@ role passively for now (connected and streaming via its own normal UI). Both hos
 simultaneous `btmon`(Linux)/`btsnoop`(Android) capture, correlated by wall-clock timestamp,
 matching the original `.temp/capture-analysis-checklist.md` guidance. Both Linux-side trigger
 paths already log the exact wall-clock timestamp of each action for this correlation.
+
+`a2dp_source.py --observe-after` adds passive post-Suspend observation (stays connected,
+watches for an unprompted disconnect rather than forcing one) -- built and compile/logic-tested,
+not yet live-run: the XM4 auto-powered-off (see `code/linux/harness/README.md` "Known
+operational constraint") before this specific run could complete. Ready to run the moment it's
+back on; this is the direct single-source precursor to the full two-source arbitration
+experiment, and already exercises the real Suspend event the reported bug is about.

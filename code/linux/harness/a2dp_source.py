@@ -226,7 +226,13 @@ async def stream_audio(fd: int, write_mtu: int, ffmpeg_stdout, frame_length: int
         await asyncio.sleep(n_frames * FRAME_DURATION_S)
 
 
-async def serve(address: str, duration: int, adapter_name: str = "hci0", pause_after: int | None = None) -> None:
+async def serve(
+    address: str,
+    duration: int,
+    adapter_name: str = "hci0",
+    pause_after: int | None = None,
+    observe_after: int = 0,
+) -> None:
     bus = await blue_dbus.get_bus()
 
     endpoint = EndpointInterface()
@@ -292,12 +298,29 @@ async def serve(address: str, duration: int, adapter_name: str = "hci0", pause_a
         # goes through a real AVRCP playback-status report via mpris-proxy instead.
         await transport.call_release()
         print(json.dumps({"action": "avdtp_suspend_triggered", "wall_clock": ts}), flush=True)
+        proc.terminate()
+        os.close(fd)
+
+        if observe_after:
+            # Deliberately do NOT unregister the endpoint or drop the D-Bus connection here --
+            # a source app that pauses stays present (the AVCTP/signaling session persists);
+            # exiting immediately would instead test "source disappeared entirely", a different
+            # and less faithful scenario. Just idle and watch what bluetoothd/the remote do on
+            # their own while genuinely suspended-but-present.
+            print(f"observing for {observe_after}s post-Suspend (endpoint stays registered, ACL stays up)...", file=sys.stderr)
+            for i in range(observe_after):
+                await asyncio.sleep(1)
+                props = await blue_dbus.device_props(bus, device_path)
+                if not props.get("Connected", False):
+                    print(json.dumps({"observation": "acl_dropped", "at_seconds": i + 1, "wall_clock": time.time()}), flush=True)
+                    break
+            else:
+                print(json.dumps({"observation": "acl_still_up_after_observation_window", "seconds": observe_after}), flush=True)
     else:
         print(f"streaming for up to {duration}s -- Ctrl-C to stop early", file=sys.stderr)
         await stream_audio(fd, write_mtu, proc.stdout, frame_length, first_chunk)
-
-    proc.terminate()
-    os.close(fd)
+        proc.terminate()
+        os.close(fd)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -314,10 +337,18 @@ def main(argv: list[str] | None = None) -> int:
         help="stream for N seconds then release the transport, triggering a real AVDTP "
         "Suspend (the 'direct-avdtp' pause-trigger mode) -- logs the exact wall-clock time",
     )
+    s.add_argument(
+        "--observe-after",
+        type=int,
+        default=0,
+        help="after --pause-after triggers Suspend, stay connected (endpoint registered, ACL "
+        "up) and poll Device1.Connected once per second for this many seconds, watching for "
+        "an unprompted disconnect -- the actual reported symptom, not a forced one",
+    )
     args = ap.parse_args(argv)
 
     if args.cmd == "serve":
-        asyncio.run(serve(args.address, args.duration, args.adapter, args.pause_after))
+        asyncio.run(serve(args.address, args.duration, args.adapter, args.pause_after, args.observe_after))
     return 0
 
 

@@ -186,6 +186,32 @@ confirmed (via live capture) to produce a real `AVDTP: Suspend (0x09) Command / 
 Accept` on the wire -- the actual protocol event the model's lemmas are about, not a simulation
 of it.
 
+`--observe-after N` (used with `--pause-after`): after triggering the real Suspend, deliberately
+does **not** unregister the endpoint or drop the D-Bus connection -- a source that pauses stays
+present (the AVCTP/signaling session persists), so exiting immediately would instead test
+"source disappeared entirely," a different and less faithful scenario than the reported bug.
+Instead it idles for N seconds, polling `Device1.Connected` once per second, watching for an
+*unprompted* disconnect -- the actual reported symptom, as opposed to one we forced. Logs
+`{"observation": "acl_dropped", "at_seconds": N}` if it happens, or
+`{"observation": "acl_still_up_after_observation_window"}` if the ACL survives the full window.
+
+Compile/logic-tested but not yet live-run end to end: the XM4 auto-powers-off after a period
+disconnected/idle (confirmed operationally this session -- see "Known operational constraint"
+below), and went offline before this specific run could complete. Ready to run the moment it's
+back on:
+```
+python3 a2dp_source.py serve AC:80:0A:2E:43:60 --duration 90 --pause-after 10 --observe-after 60
+```
+
+### Known operational constraint: the XM4 auto-powers-off
+
+Observed repeatedly this session: if left disconnected/idle for a period, the XM4 powers itself
+off and stops responding to paging (`br-connection-page-timeout`) or appearing in scans at all.
+There's no software workaround from our side -- it needs to be physically turned back on (and
+often re-paired, since removing/re-pairing was also needed several times this session after
+`bluetoothd` state got confused by rapid test cycles). Budget for this when planning a test
+session: don't assume a target that was reachable 10 minutes ago still is.
+
 ## What this harness cannot do
 
 Same hardware ceiling established earlier in this research: no raw

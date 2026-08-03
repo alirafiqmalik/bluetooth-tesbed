@@ -28,9 +28,9 @@ or `not-lab-observable`; do not substitute a stronger real-world capability."
 ## Required build item: dual-source arbitration harness
 
 **Linux side built and validated against real hardware (Sony WH-1000XM4)**, both pause-trigger
-modes (see `design_plan/CONTEXT.md` "Pause Trigger Mode"):
+modes (see `research_bot/docs/CONTEXT.md` "Pause Trigger Mode"):
 
-- `direct-avdtp` (`code/linux/harness/a2dp_source.py`): a from-scratch A2DP SOURCE role
+- `direct-avdtp` (`research_bot/harness/a2dp_source.py`): a from-scratch A2DP SOURCE role
   registered directly against `org.bluez.Media1`/`MediaEndpoint1`/`MediaTransport1` -- built to
   bypass this machine's PipeWire/WirePlumber entirely (its only display seat was owned by a
   different login session, so the normal desktop audio stack never got offered BT audio
@@ -51,7 +51,7 @@ modes (see `design_plan/CONTEXT.md` "Pause Trigger Mode"):
 Pixel-side triggering (either mode) remains an open to-do -- the Pixel plays the second-source
 role passively for now (connected and streaming via its own normal UI). Both hosts need
 simultaneous `btmon`(Linux)/`btsnoop`(Android) capture, correlated by wall-clock timestamp,
-matching the original `.temp/capture-analysis-checklist.md` guidance. Both Linux-side trigger
+matching the original `research-notes/capture-analysis-checklist.md` guidance. Both Linux-side trigger
 paths already log the exact wall-clock timestamp of each action for this correlation.
 
 `a2dp_source.py --observe-after` adds passive post-Suspend observation (stays connected,

@@ -9,7 +9,7 @@ general and not LE.
 
 This means: the Phase 0 corpus, model templates, and harness capability mapping for the first
 release all scope to Classic Multipoint specifically. LE pairing work already validated in
-`code/linux/harness/` (the Govee probe) stays in the repo but is out of first-release scope for
+`research_bot/harness/` (the Govee probe) stays in the repo but is out of first-release scope for
 the bot design — it was a capability validation exercise, not multipoint-relevant.
 
 Revised: BR/EDR single-device pairing-security checks (association model, key size,

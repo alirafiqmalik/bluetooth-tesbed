@@ -36,7 +36,7 @@ sudo chmod a+r /path/to/capture.snoop    # so this venv can read it back
 ### `recon.py` -- discovery
 
 ```
-.venv/bin/python3 code/linux/harness/recon.py --seconds 20 --json devices.json
+.venv/bin/python3 research_bot/harness/recon.py --seconds 20 --json devices.json
 ```
 
 Runs BlueZ discovery (BR/EDR inquiry + LE scan together) for the given
@@ -52,7 +52,7 @@ anything else here.
 ### `pairing_probe.py` -- pairing security-parameter capture
 
 ```
-.venv/bin/python3 code/linux/harness/pairing_probe.py AC:80:0A:2E:43:60 \
+.venv/bin/python3 research_bot/harness/pairing_probe.py AC:80:0A:2E:43:60 \
     --snoop-file /path/to/capture.snoop \
     --json report.json
 ```
@@ -144,7 +144,7 @@ python3 multipoint_probe.py trigger pause                # the actual experiment
 ```
 
 **Pixel-side trigger mechanism is a known, deliberately deferred to-do** (see
-`design_plan/CONTEXT.md`) -- for now, the Pixel plays the "second source" role passively
+`research_bot/docs/CONTEXT.md`) -- for now, the Pixel plays the "second source" role passively
 (connected and playing via its own normal UI), while this Linux-side trigger is the one under
 test.
 
@@ -153,7 +153,7 @@ test.
 The other pause-trigger mode, and the one that ended up fully validated against real hardware
 (Sony WH-1000XM4). Built after discovering this machine's PipeWire/WirePlumber never gets
 offered Bluetooth audio routing at all (its only display seat is owned by a different login
-session -- see `design_plan/docs/adr/` and the capability-mapping doc for the full diagnosis
+session -- see `research_bot/docs/adr/` and the capability-mapping doc for the full diagnosis
 chain), so it registers a real A2DP SOURCE endpoint directly against BlueZ's `org.bluez.Media1`/
 `MediaEndpoint1`/`MediaTransport1`, bypassing the desktop audio stack entirely: real SBC encoding
 via ffmpeg's native encoder, RTP + A2DP media-packet-header framing, and empirically-measured

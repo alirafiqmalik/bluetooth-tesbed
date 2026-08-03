@@ -13,7 +13,7 @@ _Avoid_: model repo, template store
 
 **Lab Harness**:
 The concrete, approved hardware-and-code path used to run Gate-2-authorized experiments (§8,
-§9). *Is* `code/linux/harness/` (`recon.py`, `pairing_probe.py`, `btmon_parse.py`) plus the
+§9). *Is* `research_bot/harness/` (`recon.py`, `pairing_probe.py`, `btmon_parse.py`) plus the
 Intel AX201 + BlueZ host and the rooted Pixel 7a, per ADR-0001 — not a hypothetical or
 to-be-built system.
 _Avoid_: test rig, lab setup (too vague — always name the concrete harness)

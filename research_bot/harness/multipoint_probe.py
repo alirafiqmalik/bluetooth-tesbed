@@ -13,7 +13,7 @@ reach the headphones at the AVRCP layer at all, only stop audio data flowing.
 
 Run alongside a second source (currently: the Pixel, connected and playing via its own normal
 UI -- scripted Pixel-side triggering is a separate, not-yet-solved to-do, see
-design_plan/CONTEXT.md) and a running `btmon` capture (see code/linux/harness/README.md) to
+research_bot/docs/CONTEXT.md) and a running `btmon` capture (see research_bot/harness/README.md) to
 observe the arbitration outcome across both connections.
 
 This script does not run mpris-proxy or media_source.py's `serve` for you -- both are separate,

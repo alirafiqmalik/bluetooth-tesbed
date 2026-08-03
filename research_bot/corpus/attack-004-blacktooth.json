@@ -1,0 +1,37 @@
+{
+  "attack_id": "attack-004-blacktooth",
+  "external_ids": ["DOI:10.1145/3548606.3560668", "CCS 2022, Ai/Xue/Luo/Chen/Yu/Sun/Wu, \"Blacktooth: Breaking through the Defense of Bluetooth in Silence\""],
+  "protocol_area": "BR/EDR -- connection establishment (inquiry/paging role assignment), Legacy Authentication, encryption key negotiation, profile/service authorization",
+  "spec_version_range": "tested by the authors against all major Bluetooth versions and 21 commodity devices (smartphones/tablets, multiple chip vendors/OSes); not version-bounded to one Core Spec revision",
+  "root_cause_class": "chained: connection-role-binding gap + unilateral (non-mutual) authentication + weak-key-negotiation acceptance + missing profile-change authorization",
+  "formalizability": "partial",
+  "security_properties": ["authentication", "secrecy (encryption key entropy)", "authorization (profile/service escalation)"],
+  "adversary_capabilities": [
+    "physically within Bluetooth range of the victim (Alice)",
+    "does NOT need to have observed the original pairing between Alice and the impersonated device (Bob)",
+    "does NOT need to know the shared link key K_L",
+    "can eavesdrop/decode/manipulate unencrypted BR/EDR connection-establishment packets and jam the spectrum",
+    "knows public info about Alice/Bob (names, addresses, protocol versions/capabilities)",
+    "REQUIRES the ability to patch the attacking device's own Bluetooth controller firmware in real time (paper uses InternalBlue against a Cypress CYW920819EVB-02 dev board) to: spoof the BD_ADDR of the impersonated peripheral, skip verifying Alice's authentication response, and force/exploit the encryption key-length negotiation"
+  ],
+  "minimal_trace": "attacker clones Bob's (an already-bonded peripheral's) BD_ADDR and proactively sends a Connection Request to Alice, taking the Master role -- Alice, expecting Bob's normal auto-reconnect behavior, accepts as Slave with no user prompt (Vuln #1: unfixed Master/Slave role binding) -> attacker declares Secure Connections unsupported, downgrading to Legacy Authentication, and since only the Master authenticates the Slave in Legacy Authentication, the attacker is never required to prove knowledge of K_L (Vuln #2) -> attacker forces the encryption key length negotiation down to 1 byte of entropy and brute-forces the resulting 256 candidates using known-plaintext L2CAP header fields as oracles (Vuln #3, reuses the KNOB mechanism) -> attacker, now holding a working encrypted connection impersonating Bob, requests additional profiles (e.g. HID) via SDP; Alice's host silently authorizes the new profile with no re-confirmation or alert (Vuln #4, #5) -> attacker sends arbitrary keystrokes/mouse input, reads contacts (PBAP) and messages (MAP), or ends the connection at will, entirely without any notification on Alice's screen",
+  "preconditions": [
+    "Alice and Bob have a real prior bond (link key K_L exists), but the attacker doesn't need to know it",
+    "Bob (the impersonated peripheral) is the kind of device that reconnects automatically -- headsets/headphones are the paper's primary example",
+    "the pairing between Alice and Bob used (or can be downgraded to) Legacy Authentication",
+    "Alice's Bluetooth host auto-authorizes new profile requests from an already-bonded peer without re-prompting the user"
+  ],
+  "lab_observability": "partial",
+  "model_refs": [],
+  "validation_status": "literature-only",
+  "limitations": [
+    "the core exploit chain (Vuln #1-#3: role hijack, unilateral-auth bypass, key-entropy downgrade+brute-force) fundamentally requires real-time attacker-firmware patching via InternalBlue against a Cypress/Broadcom chip family (the paper's own CYW920819EVB-02) -- this is the exact hardware/tooling gap already established earlier in this project (see research_bot/docs/adr/ and research_bot/gateway/capability-mapping.md): neither this project's Intel AX201 laptop (btintel firmware) nor its rooted Pixel 7a (Broadcom BCM4389) has confirmed InternalBlue support. Reproducing the full attack is not possible with current project hardware.",
+    "Vuln #4/#5 (profile-authorization gap) are host/OS-level behaviors, independently testable without any firmware patching, but require a real phone playing the 'Alice' (victim) role -- not the headphones, which play 'Bob' (the impersonated device) in the paper's model. This project's registered phone/tablet targets (Tab S8+, S24+) are the relevant test subjects for that slice, not the XM4.",
+    "what IS directly checkable with existing project tooling, without new hardware: whether a specific registered headphone target's actual observed pairing (per pairing_probe.py/btmon_parse.py) uses the Legacy-Authentication + unauthenticated-key pathway Vuln #2 depends on -- a precondition check, not a working exploit. See research_bot's Blacktooth precondition-assessment script."
+  ],
+  "provenance": {
+    "retrieval_date": "2026-08-03",
+    "source": "author-hosted PDF (https://www.ittc.ku.edu/~bluo/download/ai2022ccs.pdf, Bo Luo, University of Kansas), since the ACM Digital Library page returned HTTP 403; local copy at research-notes/papers/blacktooth-ccs2022.pdf (gitignored, not redistributed)",
+    "curator_review": "not yet expert-reviewed -- single-operator research note, see research_bot/docs/CONTEXT.md Single-Operator Mode"
+  }
+}

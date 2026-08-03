@@ -5,7 +5,7 @@ Repeatedly runs stream -> real-AVDTP-Suspend -> observe cycles against a registe
 indefinitely. This does two things at once, deliberately:
 
 1. Keep-alive: continuous real activity prevents the idle auto-power-off observed with the
-   XM4 this session (see code/linux/harness/README.md "Known operational constraint") -- a
+   XM4 this session (see research_bot/harness/README.md "Known operational constraint") -- a
    target that's fully powered off can't be tested at all.
 2. Monitor: every cycle's outcome (did the ACL survive the post-Suspend observation window, or
    did something disconnect it unprompted) is appended to a structured JSONL log in real time.
@@ -29,7 +29,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO_ROOT = HERE.parent.parent.parent
+REPO_ROOT = HERE.parent.parent
 VENV_PYTHON = REPO_ROOT / ".venv" / "bin" / "python3"
 A2DP_SOURCE = HERE / "a2dp_source.py"
 

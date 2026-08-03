@@ -11,5 +11,9 @@ logs/out.btsnoop
 logs/phone_bt.log
 .venv/
 
+# Third-party copyrighted papers kept for local reference only -- not ours to
+# redistribute via the public repo (see research-notes/papers/README.md).
+research-notes/papers/*.pdf
+
 .*
 !.gitignore

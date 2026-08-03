@@ -22,8 +22,8 @@
     "tested on Android 5.1-8.1 by the original researchers; not confirmed against the Pixel 7a's current Android version (Android 17) in this workspace"
   ],
   "provenance": {
-    "retrieval_date": "2026-08 (per .temp/research-notes-cves.md)",
-    "source": ".temp/research-notes-cves.md, original: Xu, Diao, et al., NDSS 2019 (\"BadBluetooth\")",
+    "retrieval_date": "2026-08 (per research-notes/research-notes-cves.md)",
+    "source": "research-notes/research-notes-cves.md, original: Xu, Diao, et al., NDSS 2019 (\"BadBluetooth\")",
     "curator_review": "not yet expert-reviewed"
   }
 }

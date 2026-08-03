@@ -1,6 +1,6 @@
 # Phase 0 corpus — Classic Bluetooth Multipoint
 
-Seeded from `.temp/research-notes-cves.md` (per ADR: see `design_plan/docs/adr/`), not built
+Seeded from `research-notes/research-notes-cves.md` (per ADR: see `research_bot/docs/adr/`), not built
 from scratch. Three "direct hit" multipoint-relevant CVE families, each a `.json` record in
 the §4.3 schema:
 
@@ -13,7 +13,7 @@ the §4.3 schema:
 
 **Negative finding, also part of the corpus**: no Bluetooth SIG advisory or CVE exists for MPS
 1.0/multipoint arbitration itself — it's a usage/interoperability profile, not a security-critical
-component with its own CVE history (per `.temp/research-notes-cves.md`). This means our
+component with its own CVE history (per `research-notes/research-notes-cves.md`). This means our
 `model/classic-audio-multipoint.spthy` work is in under-studied territory, not a rediscovery of
 a named issue — worth stating explicitly rather than implying prior art exists where it doesn't.
 

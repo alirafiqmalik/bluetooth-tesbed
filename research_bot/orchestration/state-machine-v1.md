@@ -2,7 +2,7 @@
 
 The full design (§11, §12) describes a persistent, hash-chained, crash-recoverable state machine
 with immutable off-host replication. That's real engineering weight aimed at a multi-operator,
-long-running system. For a single-operator local research project (see `design_plan/CONTEXT.md`
+long-running system. For a single-operator local research project (see `research_bot/docs/CONTEXT.md`
 "Single-Operator Mode"), building that now would be premature — there's no second operator to
 coordinate with, and no untrusted host to defend the audit trail against.
 

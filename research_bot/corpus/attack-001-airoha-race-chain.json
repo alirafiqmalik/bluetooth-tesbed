@@ -23,9 +23,9 @@
     "no confirmation the Sony WH-1000XM4 (our registered target) uses an affected Airoha chipset -- unverified, do not assume applicability"
   ],
   "provenance": {
-    "retrieval_date": "2026-08 (per .temp/research-notes-cves.md)",
-    "source": ".temp/research-notes-cves.md, .temp/multipoint-external-device-threat-model.md",
-    "curator_review": "not yet expert-reviewed -- single-operator research note, see design_plan/CONTEXT.md Single-Operator Mode"
+    "retrieval_date": "2026-08 (per research-notes/research-notes-cves.md)",
+    "source": "research-notes/research-notes-cves.md, research-notes/multipoint-external-device-threat-model.md",
+    "curator_review": "not yet expert-reviewed -- single-operator research note, see research_bot/docs/CONTEXT.md Single-Operator Mode"
   },
   "relevance_note": "Most relevant found CVE for this workspace's scenario per research-notes-cves.md: 'a second, attacker-controlled Bluetooth connection can displace an existing legitimate audio connection' -- the same multi-connection surface as our headphones scenario, but via a debug-protocol exploit, not the arbitration-policy gap under investigation here."
 }

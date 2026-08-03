@@ -36,18 +36,26 @@ def is_locked(address: str) -> bool:
 
 
 def lock(address: str) -> None:
+    """Two layers, deliberately: the lock file makes every harness script (keepalive_monitor.py,
+    a2dp_source.py, multipoint_probe.py) refuse to even attempt a connection -- but that only
+    protects against scripts that remember to check it. bluetoothctl block additionally makes
+    bluetoothd itself reject any connection attempt at the adapter level, a real guarantee that
+    doesn't depend on any script's cooperation. Both together, not either alone."""
     LOCK_DIR.mkdir(parents=True, exist_ok=True)
     _lock_path(address).write_text(f"locked at {time.time()}\n")
-    result = subprocess.run(["bluetoothctl", "disconnect", address], capture_output=True, text=True)
-    print(f"locked {address} -- harness scripts will refuse to connect until unlocked", file=sys.stderr)
-    print(result.stdout, file=sys.stderr)
+    subprocess.run(["bluetoothctl", "disconnect", address], capture_output=True, text=True)
+    block_result = subprocess.run(["bluetoothctl", "block", address], capture_output=True, text=True)
+    print(f"locked {address}: disconnected, harness scripts will refuse to connect, and bluetoothd will reject any connection attempt until unlocked", file=sys.stderr)
+    print(block_result.stdout, file=sys.stderr)
 
 
 def unlock(address: str) -> None:
     path = _lock_path(address)
     if path.exists():
         path.unlink()
-    print(f"unlocked {address} -- harness scripts may connect to it again", file=sys.stderr)
+    unblock_result = subprocess.run(["bluetoothctl", "unblock", address], capture_output=True, text=True)
+    print(f"unlocked {address}: harness scripts may connect again, and bluetoothd will accept connections again", file=sys.stderr)
+    print(unblock_result.stdout, file=sys.stderr)
 
 
 def status(address: str) -> None:
